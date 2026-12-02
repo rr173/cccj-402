@@ -1,0 +1,39 @@
+$ python -m patrol_quota.replay return-ack --root run/demo
+[patrol-quota] 断链操作文件重放 · 归还响应（RETURN_ACK）
+[capture] 捕获消息 MSG-RET-ACK-001: CENTER -> ST-A kind=RETURN_ACK ts=09:45
+[capture] 幂等键 return_id=RET-A-001 units=1 依据计划 JH-20261202-A003（更正未出发）
+
+-- 1) 操作文件哈希链校验 --
+  [OK] CENTER  链完整 — ops=10 tip=9c7aa684d9c5…
+  [OK] ST-A    链完整 — ops=13 tip=a249537a4f03…
+  [OK] ST-B    链完整 — ops=4 tip=f344e8ebae49…
+  [OK] ST-C    链完整 — ops=5 tip=3b2b2cc5e1b8…
+
+-- 2) 从操作文件重建本地库并核对共享额度 --
+  [OK] 重建中心台账与运行库快照一致
+       今日上限 cap(2026-12-02) = 10（固定，归还不增加上限）
+       凭证 TKT-ST-A-20261202      ST-A   granted=4 returned=1 active=3 [PRECLAIM]
+       凭证 TKT-ST-B-20261202      ST-B   granted=4 returned=0 active=4 [PRECLAIM]
+       凭证 TKT-ST-C-20261202      ST-C   granted=1 returned=0 active=1 [TRANSFER]
+       有效承诺合计 held_active = 8 <= cap = 10；空闲 free = 2
+  [OK] A3 + B4 + C1 = 8，未超过限额 10
+
+-- 3) 重放“归还响应”（严格幂等路径） --
+  [OK] 归还响应 HMAC 签名有效
+  全量重建 A 库重放 #1 -> DUP_MESSAGE
+  全量重建 A 库重放 #2 -> DUP_MESSAGE
+  [OK] 已处理过的归还响应被幂等去重（不二次入账）
+  剔除原回执操作重建 A 库后重放 #1 -> RETURN_ACK_CONFIRMED（重新登记回执）
+  同一响应再重放   #2 -> DUP_MESSAGE
+  [OK] 响应首次重放可补登记、再次重放去重
+  [OK] 重放后 A 凭证为 granted=4 returned=1 active=3（冲销而非新增）
+
+-- 4) 反例：把归还响应当成“限额之上的新增额度”的非幂等重放 --
+  buggy_replay: pool = cap(10) + ack.units(1) = 11
+  [OK] 反例确实会把额度错误变成 11（用于对照防护）
+  [OK] 本系统严格路径重放后 cap 仍为 10、承诺合计仍为 8
+
+结论：A 归还的 1 单位是对预领凭证的冲销（TKT-A 4→3），不是限额之外的新额度；
+      中心转拨 C 后 A3+B4+C1=8 ≤ 10。归还响应无论重放多少次、恢复多少并发，
+      都受 op_id/msg_id/return_id 幂等约束，份额不重复、额度不会变成 11。
+

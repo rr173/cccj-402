@@ -1,0 +1,152 @@
+# 山区巡护 · 离线工时额度与断链重放演示
+
+两个山区值班站 **A、B** 在网络中断时各自签发纸质巡检简报；每天有**共享巡检工时额度（限额 10 单位，1 单位 = 1 工时）**，按**人、路线、实际出发时长**登记。本工程用**四个互相独立的 SQLite 本地库 + 显式网络模拟器**完整演示题述场景，并提供操作文件（哈希链 JSONL）的重放工具与按计划号查清承诺的查询。
+
+运行时核心**只依赖 Python 3.11 标准库**；PNG 截图生成可选依赖 Pillow（缺失时自动产出 SVG）。
+
+## 一键复现
+
+```bash
+cd /workspace/patrol-quota
+bash run_demo.sh
+```
+
+脚本会：运行完整剧本（32 项验收断言）→ 用操作文件重放归还响应 → 渲染截图 → 导出按计划号的台账文本 → 跑 15 个 unittest。
+
+也可以分步执行：
+
+```bash
+python3 -m patrol_quota.demo                      # 生成 run/demo 与 evidence/
+python3 -m patrol_quota.replay return-ack --root run/demo   # 重放归还响应
+python3 -m patrol_quota.replay verify --root run/demo       # 校验四条哈希链
+python3 -m patrol_quota.replay rebuild --root run/demo       # 仅靠 ops.jsonl 重建四库并比对
+python3 -m patrol_quota.query plan JH-20261202-A003          # 按计划号查全链路
+python3 -m patrol_quota.query commitments --day 2026-12-02 --csv
+python3 -m unittest discover -s tests -v
+```
+
+## 演示结果（与题面数字严格对应）
+
+| 时点 | 事件 | 中心台账 |
+|---|---|---|
+| 07:00 | 中心设定今日上限 `cap=10` | cap=10 |
+| 07:05/07:10 | A、B 离线前分别预领 **4** 单位，取得中心 HMAC 签名离线凭证 | A=4, B=4，合计 **8 ≤ 10** |
+| 07:15 | 显式断链：A、B 同时离线分区（C 链路保持） | — |
+| 07:20–08:40 | A 离线签发 A001（王磊/东线鹰嘴崖/实际 2h=2）、A002（李娜/东线青石沟/1）、A003（赵强/西线乱石坡/1）；**A003 出发前由 A 当场更正作废** | A 实际承诺 3，可归还 1 |
+| 07:50 | B 离线签发 B001（陈静/北线松涛谷/4）；本地硬约束拒绝第 5 单位 | B=4 用满 |
+| 09:40 | A 恢复（B 仍离线），同步 BATCH-A-01，中心还原签发/更正/出发事实 | 凭证仍 A4+B4=8 |
+| 09:45 | A 明确归还 **1**（`RET-A-001`，依据 A003 更正），中心**冲销** TKT-A：granted 4 → returned 1 → active **3** | 占用 7，free 3，**cap 仍 10** |
+| 09:55 | 中心把该 1 单位**转拨 C**（`TR-RET-A-001` → `TKT-ST-C-20261202`，basis=TRANSFER）；C 签发 C001（周敏/南线云岭古道/1）并出发 | **A3 + B4 + C1 = 8 ≤ 10，free 2** |
+| 10:15 | 重放捕获的归还响应 `MSG-RET-ACK-001`：严格幂等路径去重不改账；非幂等反例把 `10+1` 算成 **11** 并被对照拦截 | 额度**不会变成 11** |
+| 10:20 | B 仍离线，**持原凭证 TKT-B** 为 B001 登记实际出发 240 分钟=4，本地校验通过 | B 原凭证始终有效 |
+| 10:45 | B 重启后恢复链路，**12 个并发恢复**投递同一批次：恰好 1 次 APPLIED、11 次 DUPLICATE_BATCH | B001 仅 1 条计划/1 条出发事件，份额不重复 |
+| 10:50–11:10 | A001/A002 现场回报（现场时间 09:32/09:15）随 BATCH-A-02 延迟 20 分钟；期间中心、A 先后重启；延迟回报投递到重启后的中心并保留 | A001=REPORTED，回报原文在库 |
+| 11:15 | 中心收紧**次日 2026-12-03 上限为 8**；尝试把今日 A001 改挂次日被 `DayBoundaryError` 拒绝 | 今日 cap 仍 10、承诺仍 8；次日 cap=8、承诺 0 |
+
+最终凭证级承诺（`evidence/commitments_by_plan.csv`）：
+
+```
+TKT-ST-A-20261202  ST-A  granted=4 returned=1 active=3 [PRECLAIM]
+TKT-ST-B-20261202  ST-B  granted=4 returned=0 active=4 [PRECLAIM]
+TKT-ST-C-20261202  ST-C  granted=1 returned=0 active=1 [TRANSFER] <- 归还 RET-A-001
+有效承诺合计 held_active=8 <= cap=10；累计归还冲销 returned_total=1
+```
+
+## 为什么重放归还响应不会让额度变成 11
+
+记账模型把“归还”建模为对**已有预领凭证的冲销**，而不是在限额之外增加额度：
+
+- 每张凭证 `tickets.granted`（预领）与 `tickets.units_returned`（明确归还）分开记账，
+  有效占用 `active = granted - returned`；每日 `cap` 是固定上限，**任何消息重放都不改 cap**。
+- 归还链成对出现：中心操作 `QUOTA_RETURN(RET-A-001, units=1)` 让 TKT-A 的 returned +1；
+  转拨是另一张新凭证 `TKT-C(1, basis=TRANSFER, source_return_id=RET-A-001)`。
+  所以总账是 `(4-1) + 4 + 1 = 8`，而不是 `10 + 1`。
+- 所有状态变更都有幂等键：操作 `op_id`（业务键确定性生成）、消息 `msg_id`、
+  批次 `batch_id`、归还 `return_id`；SQLite 表 `applied_ops / applied_messages /
+  ingested_batches` 以主键去重，中心摄入批次还有进程内锁 + 事务。
+  归还响应重放时，已处理的 `MSG-RET-ACK-001` 直接返回 `DUP_MESSAGE`。
+- `patrol_quota/replay.py` 同时实现了一个**故意错误的非幂等反例**
+  `pool = cap + ack.units = 11`，测试与截图把它和正确路径并排展示，证明防护有效。
+
+## 隔离与网络模拟
+
+- 四个节点各有独立目录，互不共享数据库或文件：
+
+  ```
+  run/demo/nodes/
+    center/state.db + journal/ops.jsonl + keys/self.key
+    st-a/     state.db + journal/ops.jsonl + keys/self.key + paper/*.txt（纸质简报/更正/回报）
+    st-b/     同上
+    st-c/     同上
+  ```
+
+  A、B 的 `state.db` 是不同 inode 的两个 SQLite 文件；站点代码只打开自己目录。
+  密钥按节点各自生成并存于各自 `keys/`；中心在内存中持有各站验签密钥（带外注册的模拟）。
+- `patrol_quota/network.py` 是**显式网络模拟器**（非真实 socket）：星形拓扑，
+  `set_link(node, up)` 控制 A/CENTER、B/CENTER 链路；支持分区阻断、模拟时钟、
+  延迟队列（`delay_minutes` + `pump`）、重复投递（`deliver(duplicate=True)`）。
+  全部链路事件与消息信封写入 `run/demo/network/capture.jsonl`，
+  每条消息另存 `network/messages/<msg_id>.json`（含 `MSG-RET-ACK-001.json`），
+  副本在 `evidence/network_capture.jsonl`。
+- 离线签发路径 `StationNode.issue_brief / correct_brief / register_departure`
+  只触碰本地 journal、SQLite 与纸质文件，**没有任何网络调用**；本地按凭证余量硬校验，
+  已出发简报禁止更正、更正作废的简报不计占用。
+
+## 操作文件如何“重放断链”
+
+每个节点的 `journal/ops.jsonl` 是 append-only 哈希链：
+`hash_i = SHA256(prev_hash + canonical(seq/op_id/node/type/ts/payload))`，
+并用本节点 HMAC-SHA256 对哈希签名。SQLite 只是物化视图：
+
+```bash
+python3 -m patrol_quota.replay verify   # 校验四条链的哈希与签名
+python3 -m patrol_quota.replay rebuild  # 删除/忽略原库，仅重放 ops.jsonl 重建四库并比对快照
+python3 -m patrol_quota.replay return-ack
+```
+
+`return-ack` 会：校验链 → 重建中心/A 库并核对快照 → 用捕获的归还响应做
+“全量重建库重放（DUP）”与“剔除回执操作后重放（APPLIED→DUP）”两组实验 →
+运行 11 反例对照，输出即 `evidence/return_replay.txt`，并被渲染为
+`evidence/return_replay.png`（终端风格截图）。
+
+## 按计划号查清承诺
+
+```bash
+python3 -m patrol_quota.query plan JH-20261202-A003
+```
+
+输出包含：日期/日账、值班站、凭证 granted/returned/active、人员、路线、
+计划与实际出发时长、状态、完整操作时间线（含 op_id）、归还链
+（`RET-A-001 → OP-RET-RET-A-001`）与转拨链（`→ TKT-ST-C-20261202 / JH-20261202-C001`）。
+`query chain <plan>` 输出同样内容的 JSON；`query commitments --csv` 导出全量台账。
+
+## 证据清单（`evidence/`）
+
+| 文件 | 内容 |
+|---|---|
+| `return_replay.png` | **归还响应重放截图**（终端风格，中英混排） |
+| `return_replay.txt` | 重放命令完整输出（12 项检查全过，含 11 反例） |
+| `transcript.txt` | 完整剧本终端记录（13 步、32 项验收） |
+| `commitments_by_plan.csv/.json` | 5 份计划按人/路线/计划与实际工时/状态/回报/更正的台账 + 各时点快照 |
+| `commitments.txt` | 台账表文本 |
+| `plan_JH-20261202-A003.txt` / `-B001.txt` / `-C001.txt` | 三个关键计划的按号追溯 |
+| `network_capture.jsonl` | 网络模拟全量事件（断链/恢复/延迟/重复/投递/处理结果） |
+
+运行态产物在 `run/demo/`：四个节点库与日志、`network/messages/`、
+`reports/`、`rebuild/`（操作文件重建库）、`replay-build/`（重放实验库）。
+
+## 测试
+
+`tests/test_invariants.py`（15 个用例，3.5 秒）在临时目录跑完整剧本后独立核验：
+32 项剧本验收、A/B 库独立性与 inode、所有快照不超限、A/B 各 4、
+归还转拨链、重放幂等与 11 反例、B 原凭证有效、12 并发仅一份份额、
+延迟回报在重启后保留、哈希链与重建等价、次日上限隔离与跨日改挂拒绝、
+计划号链路、纸质简报、网络捕获时间线、CLI 输出。
+
+## 设计取舍
+
+- 签名使用 HMAC-SHA256（标准库即可确定性复现），演示的核心是**配额记账、
+  分区语义与幂等重放**，不是密码学对抗；真实部署可把 HMAC 换成 Ed25519/证书，
+  操作信封与哈希链结构不变。
+- 模拟时钟与网络事件均为确定性驱动（无真实 sleep/socket），保证截图、测试与
+  台账数字可重复；延迟通过模拟器队列显式表达。

@@ -1,0 +1,3 @@
+# 运行时核心仅需 Python 标准库（sqlite3 / hmac / json / unittest ...）。
+# 可选：生成终端风格 PNG 截图；缺失时 screenshot 工具自动回退为 SVG。
+Pillow>=10.0

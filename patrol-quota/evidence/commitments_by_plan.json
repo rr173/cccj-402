@@ -1,0 +1,442 @@
+{
+  "balance": {
+    "cap": 10,
+    "day": "2026-12-02",
+    "free": 2,
+    "held_active": 8,
+    "returned_total": 1,
+    "tickets": {
+      "TKT-ST-A-20261202": {
+        "active": 3,
+        "basis": "PRECLAIM",
+        "granted": 4,
+        "returned": 1,
+        "source_return_id": null,
+        "station": "ST-A",
+        "status": "ACTIVE",
+        "transfer_id": null
+      },
+      "TKT-ST-B-20261202": {
+        "active": 4,
+        "basis": "PRECLAIM",
+        "granted": 4,
+        "returned": 0,
+        "source_return_id": null,
+        "station": "ST-B",
+        "status": "ACTIVE",
+        "transfer_id": null
+      },
+      "TKT-ST-C-20261202": {
+        "active": 1,
+        "basis": "TRANSFER",
+        "granted": 1,
+        "returned": 0,
+        "source_return_id": "RET-A-001",
+        "station": "ST-C",
+        "status": "ACTIVE",
+        "transfer_id": "TR-RET-A-001"
+      }
+    }
+  },
+  "cap_next": {
+    "2026-12-03": 8
+  },
+  "cap_today": 10,
+  "day": "2026-12-02",
+  "plans": [
+    {
+      "actual_minutes": 120,
+      "actual_start": "07:30",
+      "actual_units": 2,
+      "corrected_ts": null,
+      "correction_reason": null,
+      "current_op": "OP-ST-A-FR-FR-A001-01",
+      "day": "2026-12-02",
+      "depart_ts": "07:30",
+      "issued_ts": "07:20",
+      "paper_no": "PAPER-JH-20261202-A001",
+      "person": "王磊",
+      "person_id": "P-101",
+      "plan_id": "JH-20261202-A001",
+      "planned_units": 2,
+      "report_event_ts": "09:32",
+      "report_id": "FR-A001-01",
+      "report_summary": "鹰嘴崖段巡护正常，两处落石已标记，现场回报延迟送达",
+      "route": "东线·鹰嘴崖段",
+      "route_id": "RT-EAST-01",
+      "station": "ST-A",
+      "status": "REPORTED",
+      "ticket_id": "TKT-ST-A-20261202",
+      "updated_seq": 11
+    },
+    {
+      "actual_minutes": 60,
+      "actual_start": "08:10",
+      "actual_units": 1,
+      "corrected_ts": null,
+      "correction_reason": null,
+      "current_op": "OP-ST-A-FR-FR-A002-01",
+      "day": "2026-12-02",
+      "depart_ts": "08:10",
+      "issued_ts": "07:40",
+      "paper_no": "PAPER-JH-20261202-A002",
+      "person": "李娜",
+      "person_id": "P-102",
+      "plan_id": "JH-20261202-A002",
+      "planned_units": 1,
+      "report_event_ts": "09:15",
+      "report_id": "FR-A002-01",
+      "report_summary": "青石沟步道无异常，清点工具齐全",
+      "route": "东线·青石沟段",
+      "route_id": "RT-EAST-02",
+      "station": "ST-A",
+      "status": "REPORTED",
+      "ticket_id": "TKT-ST-A-20261202",
+      "updated_seq": 12
+    },
+    {
+      "actual_minutes": 0,
+      "actual_start": null,
+      "actual_units": 0,
+      "corrected_ts": "08:40",
+      "correction_reason": "西线乱石坡临时封控，签发后、出发前由本站当场更正作废",
+      "current_op": "OP-ST-A-CORR-JH-20261202-A003",
+      "day": "2026-12-02",
+      "depart_ts": null,
+      "issued_ts": "08:05",
+      "paper_no": "PAPER-JH-20261202-A003",
+      "person": "赵强",
+      "person_id": "P-103",
+      "plan_id": "JH-20261202-A003",
+      "planned_units": 1,
+      "report_event_ts": null,
+      "report_id": null,
+      "report_summary": null,
+      "route": "西线·乱石坡段",
+      "route_id": "RT-WEST-01",
+      "station": "ST-A",
+      "status": "CORRECTED_VOID",
+      "ticket_id": "TKT-ST-A-20261202",
+      "updated_seq": 7
+    },
+    {
+      "actual_minutes": 240,
+      "actual_start": "10:20",
+      "actual_units": 4,
+      "corrected_ts": null,
+      "correction_reason": null,
+      "current_op": "OP-ST-B-DEP-JH-20261202-B001",
+      "day": "2026-12-02",
+      "depart_ts": "10:20",
+      "issued_ts": "07:50",
+      "paper_no": "PAPER-JH-20261202-B001",
+      "person": "陈静",
+      "person_id": "P-201",
+      "plan_id": "JH-20261202-B001",
+      "planned_units": 4,
+      "report_event_ts": null,
+      "report_id": null,
+      "report_summary": null,
+      "route": "北线·松涛谷段",
+      "route_id": "RT-NORTH-01",
+      "station": "ST-B",
+      "status": "DEPARTED",
+      "ticket_id": "TKT-ST-B-20261202",
+      "updated_seq": 3
+    },
+    {
+      "actual_minutes": 60,
+      "actual_start": "10:05",
+      "actual_units": 1,
+      "corrected_ts": null,
+      "correction_reason": null,
+      "current_op": "OP-ST-C-FR-FR-C001-01",
+      "day": "2026-12-02",
+      "depart_ts": "10:05",
+      "issued_ts": "09:58",
+      "paper_no": "PAPER-JH-20261202-C001",
+      "person": "周敏",
+      "person_id": "P-301",
+      "plan_id": "JH-20261202-C001",
+      "planned_units": 1,
+      "report_event_ts": "11:06",
+      "report_id": "FR-C001-01",
+      "report_summary": "云岭古道段巡查完成，转拨额度当日使用完毕",
+      "route": "南线·云岭古道段",
+      "route_id": "RT-SOUTH-01",
+      "station": "ST-C",
+      "status": "REPORTED",
+      "ticket_id": "TKT-ST-C-20261202",
+      "updated_seq": 4
+    }
+  ],
+  "snapshots": [
+    {
+      "cap": 10,
+      "clock": "07:00",
+      "day": "2026-12-02",
+      "free": 10,
+      "held_active": 0,
+      "returned_total": 0,
+      "step": "CAP_SET_TODAY",
+      "tickets": {}
+    },
+    {
+      "cap": 10,
+      "clock": "07:10",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 0,
+      "step": "PRECLAIM_A4_B4",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "09:40",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 0,
+      "step": "A_SYNC_BATCH1",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "09:45",
+      "day": "2026-12-02",
+      "free": 3,
+      "held_active": 7,
+      "returned_total": 1,
+      "step": "A_RETURN_1",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 3,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 1,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "09:55",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 1,
+      "step": "TRANSFER_TO_C_1",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 3,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 1,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-C-20261202": {
+          "active": 1,
+          "basis": "TRANSFER",
+          "granted": 1,
+          "returned": 0,
+          "source_return_id": "RET-A-001",
+          "station": "ST-C",
+          "status": "ACTIVE",
+          "transfer_id": "TR-RET-A-001"
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "10:45",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 1,
+      "step": "B_CONCURRENT_RECOVERY",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 3,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 1,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-C-20261202": {
+          "active": 1,
+          "basis": "TRANSFER",
+          "granted": 1,
+          "returned": 0,
+          "source_return_id": "RET-A-001",
+          "station": "ST-C",
+          "status": "ACTIVE",
+          "transfer_id": "TR-RET-A-001"
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "11:12",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 1,
+      "step": "LATE_REPORTS_PERSISTED",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 3,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 1,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-C-20261202": {
+          "active": 1,
+          "basis": "TRANSFER",
+          "granted": 1,
+          "returned": 0,
+          "source_return_id": "RET-A-001",
+          "station": "ST-C",
+          "status": "ACTIVE",
+          "transfer_id": "TR-RET-A-001"
+        }
+      }
+    },
+    {
+      "cap": 10,
+      "clock": "11:15",
+      "day": "2026-12-02",
+      "free": 2,
+      "held_active": 8,
+      "returned_total": 1,
+      "step": "FINAL",
+      "tickets": {
+        "TKT-ST-A-20261202": {
+          "active": 3,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 1,
+          "source_return_id": null,
+          "station": "ST-A",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-B-20261202": {
+          "active": 4,
+          "basis": "PRECLAIM",
+          "granted": 4,
+          "returned": 0,
+          "source_return_id": null,
+          "station": "ST-B",
+          "status": "ACTIVE",
+          "transfer_id": null
+        },
+        "TKT-ST-C-20261202": {
+          "active": 1,
+          "basis": "TRANSFER",
+          "granted": 1,
+          "returned": 0,
+          "source_return_id": "RET-A-001",
+          "station": "ST-C",
+          "status": "ACTIVE",
+          "transfer_id": "TR-RET-A-001"
+        }
+      }
+    }
+  ]
+}
