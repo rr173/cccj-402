@@ -22,7 +22,15 @@ from .ledger import (
     returnable_units, ticket_row,
 )
 from .network import Message
+from .reopen import ReopenError, ReopenService, error_from_dict
 from .store import NodeStore
+
+# 复通入口的写操作类型：写入中心哈希链 journal，SQLite 只是物化视图。
+REOPEN_KINDS = {
+    "ROUTE_REGISTER", "CLOSURE_SUBMIT", "MAINT_RECORD", "MAINT_CORRECT",
+    "MAINT_REVOKE", "REPORT_RECORD", "REPORT_MIRROR", "INSPECTION_RECORD",
+    "INSPECTION_VOID", "NOTICE_ISSUE", "BATCH",
+}
 
 
 def load_or_create_key(node_dir: Path, key: bytes | None) -> bytes:
@@ -133,11 +141,64 @@ def paper_report_text(plan: dict[str, Any], report_id: str, event_ts: str,
 # ---------------------------------------------------------------------------
 # 中心节点
 # ---------------------------------------------------------------------------
+def _canonical_request(kind: str, payload: dict[str, Any]) -> str:
+    return crypto.canonical({"kind": kind, "payload": payload})
+
+
 class CenterNode(Node):
     def __init__(self, node_dir: Path | str, key: bytes | None = None,
                  peer_keys: dict[str, bytes] | None = None):
         super().__init__(CENTER, node_dir, key, peer_keys)
         self.ingest_lock = threading.RLock()
+        # 复通入口的串行化锁：签发与证据变更按提交顺序整体生效，journal 顺序
+        # 与 SQLite 结果一致；读取端另有快照事务，不会看到半份公告。
+        self.reopen_lock = threading.RLock()
+        self.reopen = ReopenService(self.store)
+
+    # -- 中心复通入口 --------------------------------------------------
+    def reopen_request(self, request: dict[str, Any], *,
+                       raise_on_reject: bool = False) -> dict[str, Any]:
+        """本地调用：登记路线/封闭单/维修/复核，或签发复通公告。
+
+        成功的业务事实先追加到中心哈希链（类型 ``REOPEN_<kind>``），再把
+        该操作号登记到 ``applied_ops``，最后把请求映射到对应真实操作。
+        结果同时保存在 ``reopen_requests``，原样重送返回同一业务结果。
+        """
+        kind = request["kind"]
+        if kind not in REOPEN_KINDS:
+            raise ReopenError(f"未知复通请求类型 {kind}")
+        request_id = request["request_id"]
+        with self.reopen_lock, self.store.lock:
+            existing = self.store.query_one(
+                "SELECT kind,payload,result FROM reopen_requests WHERE request_id=?",
+                (request_id,))
+            if existing is not None:
+                if existing["kind"] != kind or existing["payload"] != _canonical_request(
+                        kind, request["payload"]):
+                    raise error_from_dict({
+                        "type": "OpIdConflict",
+                        "message": f"操作号 {request_id} 已用于不同内容，拒绝改内容重送"})
+                result = json.loads(existing["result"])
+                if raise_on_reject and result.get("status") == "REJECTED":
+                    raise error_from_dict(result["error"])
+                return result
+            result = self.reopen.apply_request(request, raise_on_reject=False)
+            if result.get("status") == "APPLIED":
+                payload = {"request_id": request_id, "kind": kind,
+                           "request": request["payload"],
+                           "result": {k: v for k, v in result.items()
+                                      if k not in ("status", "request_id", "kind")}}
+                op = self.journal.append(
+                    f"REOPEN_{kind}", payload, request.get("ts", ""),
+                    op_id=f"OP-REOPEN-{request_id}")
+                self.store.mark_op(op.op_id, op.seq, op.ts)
+                result = {**result, "op_id": op.op_id}
+                self.store.execute(
+                    "UPDATE reopen_requests SET op_id=?, result=? WHERE request_id=?",
+                    (op.op_id, json.dumps(result, ensure_ascii=False), request_id))
+            if raise_on_reject and result.get("status") == "REJECTED":
+                raise error_from_dict(result["error"])
+            return result
 
     def set_cap(self, day: str, cap: int, reason: str, ts: str) -> Op:
         op = self.commit(
@@ -223,6 +284,23 @@ class CenterNode(Node):
             )
             assert_quota_invariant(self.store, DAY, label=f"SYNC-{batch_id}")
             return self._sync_ack(msg, status="APPLIED", applied=op_ids)
+
+    def register_route(self, route_id: str, name: str, start_m: int, end_m: int,
+                       ts: str, request_id: str | None = None) -> dict[str, Any]:
+        return self.reopen_request({
+            "request_id": request_id or f"ROUTE-{route_id}",
+            "kind": "ROUTE_REGISTER",
+            "payload": {"route_id": route_id, "name": name,
+                        "start_m": start_m, "end_m": end_m, "ts": ts},
+        }, raise_on_reject=True)
+
+    def route_status(self, route_id: str) -> dict[str, Any]:
+        from .reopen import route_status
+        return route_status(self.store, route_id)
+
+    def get_notice(self, notice_id: str) -> dict[str, Any]:
+        from .reopen import get_notice
+        return get_notice(self.store, notice_id)
 
     def _sync_ack(self, msg: Message, status: str, applied: list[str]) -> Message:
         p = msg.payload

@@ -1,4 +1,4 @@
-# 山区巡护 · 离线工时额度与断链重放演示
+# 山区巡护 · 离线工时额度、断链重放与中心复通演示
 
 两个山区值班站 **A、B** 在网络中断时各自签发纸质巡检简报；每天有**共享巡检工时额度（限额 10 单位，1 单位 = 1 工时）**，按**人、路线、实际出发时长**登记。本工程用**四个互相独立的 SQLite 本地库 + 显式网络模拟器**完整演示题述场景，并提供操作文件（哈希链 JSONL）的重放工具与按计划号查清承诺的查询。
 
@@ -11,7 +11,7 @@ cd /workspace/patrol-quota
 bash run_demo.sh
 ```
 
-脚本会：运行完整剧本（32 项验收断言）→ 用操作文件重放归还响应 → 渲染截图 → 导出按计划号的台账文本 → 跑 15 个 unittest。
+脚本会：运行完整剧本（32 项验收断言）与新增的“中心复通”剧本（26 项验收）→ 用操作文件重放归还响应 → 渲染截图 → 导出按计划号的台账文本、沿路线复通状态与公告快照 → 跑 37 个 unittest。
 
 也可以分步执行：
 
@@ -22,7 +22,22 @@ python3 -m patrol_quota.replay verify --root run/demo       # 校验四条哈希
 python3 -m patrol_quota.replay rebuild --root run/demo       # 仅靠 ops.jsonl 重建四库并比对
 python3 -m patrol_quota.query plan JH-20261202-A003          # 按计划号查全链路
 python3 -m patrol_quota.query commitments --day 2026-12-02 --csv
+python3 -m patrol_quota.query route RT-SOUTH-01         # 沿路线复通状态
+python3 -m patrol_quota.query notice N-1                # 不可变公告快照
 python3 -m unittest discover -s tests -v
+```
+
+## 复通剧本可复跑证据
+
+`run_demo.sh` 在原有 13 步（32 项）之后紧接 11 步“中心复通”剧本（26 项），
+共 58 项验收；复通剧本的输出可直接查看：
+
+```bash
+cat evidence/transcript.txt            # 全部 58 项验收
+cat evidence/reopen_route_status.txt   # 沿路线状态、缺证封闭单
+cat evidence/reopen_notice_N-1.txt     # 公告 N-1 冻结证据与封回段
+python3 -m patrol_quota.query notice N-1 --json
+python3 -m unittest tests.test_reopen -v
 ```
 
 ## 演示结果（与题面数字严格对应）
@@ -126,7 +141,10 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 |---|---|
 | `return_replay.png` | **归还响应重放截图**（终端风格，中英混排） |
 | `return_replay.txt` | 重放命令完整输出（12 项检查全过，含 11 反例） |
-| `transcript.txt` | 完整剧本终端记录（13 步、32 项验收） |
+| `transcript.txt` | 完整剧本终端记录（13 步 32 项 + 复通 11 步 26 项，共 58 项） |
+| `reopen_route_status.txt` | 沿路线连续通行状态与缺证封闭单 |
+| `reopen_notice_N-1.txt` | 公告 N-1 冻结证据与 [3000,6000) 部分封回 |
+| `reopen_state.json` | 复通台账（维修版本/复核/公告/封回） |
 | `commitments_by_plan.csv/.json` | 5 份计划按人/路线/计划与实际工时/状态/回报/更正的台账 + 各时点快照 |
 | `commitments.txt` | 台账表文本 |
 | `plan_JH-20261202-A003.txt` / `-B001.txt` / `-C001.txt` | 三个关键计划的按号追溯 |
@@ -137,11 +155,111 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 
 ## 测试
 
+`tests/test_reopen.py`（22 个用例）独立核验复通语义：重叠封闭单逐单满足、
+半开区间边界、更正只封回部分路段、新版证据不可复用、整份签发拒绝与受阻明细、
+批次原子性、操作号幂等、重启/重建一致、并发签发与证据变更。可通过
+`python3 -m unittest tests.test_reopen -v` 单独运行。
+
 `tests/test_invariants.py`（15 个用例，3.5 秒）在临时目录跑完整剧本后独立核验：
 32 项剧本验收、A/B 库独立性与 inode、所有快照不超限、A/B 各 4、
 归还转拨链、重放幂等与 11 反例、B 原凭证有效、12 并发仅一份份额、
 延迟回报在重启后保留、哈希链与重建等价、次日上限隔离与跨日改挂拒绝、
 计划号链路、纸质简报、网络捕获时间线、CLI 输出。
+
+## 中心复通入口（分段维修 · 重叠封闭单 · 公告签发）
+
+在原有工时记账与站点离线流程**完全不变**的前提下，中心新增一套“道路复通”业务
+（`patrol_quota/reopen.py`），值班员可以查清哪些路段还不能走、哪些已具备条件但
+尚未开放，并签发真正改变通行状态的《复通公告》。不需要真实地图，路线以整数桩号
+表示。
+
+### 数据口径
+
+- 路线登记整数桩号范围 `[起, 止)`；**所有区间都是非空半开区间**（单位：米）。
+- 封闭单有唯一编号，提交即封闭其区间；同一条路线可有多张**重叠**封闭单。
+- 维修登记挂在某张封闭单下（维修编号 + 单内区间 + 说明）；可更正（产生新版本，
+  旧版本留档）或撤销。
+- 复核引用一条**中心已收到、该路线已出发计划**的现场回报，并显式写明亲自复核的
+  区间与所见的维修版本；一次复核可确认多项维修。每个引用在
+  `复核区间 ∩ 版本区间 ∩ 封闭单区间` 内为该封闭单提供证明。
+- 只有“未撤销且仍是当前版本”的维修计入。旧版本的复核不会因回报迟到或桩号相同
+  被自动算给新版本；必须重新引用新版本。
+
+### 通行判定
+
+一个位置只有在覆盖它的**每一张**封闭单下都至少有一项有效维修+复核时，才具备
+复通条件。原本未封闭的路段可通行；封闭过的路段即使证据齐备，也要等值班员签发。
+签发指定路线与区间：
+
+- 区间内只要还有一个位置不具备条件，**整份公告被拒绝**，返回受阻区间与未满足的
+  封闭单（`NoticeBlocked.blocked / unmet`）。
+- 签发成功后该范围可通行。
+- 新封闭单或证据变更（更正、撤销、作废复核）使已开放位置不再具备条件时，该位置
+  **随该次提交立即封闭**，其余仍具备条件的位置保持开放（`notice_breaks` 只记录
+  被封回的那一段）。之后补证也**不会自动开放**，必须重新签发。
+- 整批变更（`BATCH`）先整体应用、整批有效才生效；封回判定按**生效后的最终状态**
+  统一执行，不会因为批次内部暂时缺证而误封。
+
+### 查询与幂等
+
+```bash
+# 沿路线返回连续通行状态区间（OPEN / UNCLOSED / PENDING_ISSUE / MISSING_EVIDENCE）
+python3 -m patrol_quota.query route RT-SOUTH-01
+# 按公告号读取当时的开放范围与冻结证据（不随之后的更正改变）
+python3 -m patrol_quota.query notice N-1
+```
+
+- 每个写操作带操作号 `request_id`：**原样重送返回原业务结果**（含拒绝结果）；
+  同一操作号改内容被拒绝（`OpIdConflict`）。
+- 成功的业务事实写入中心哈希链（`REOPEN_<kind>`），SQLite 只是物化视图；
+  `replay rebuild` 会额外核对中心重建库与运行库的**复通状态、公告快照、封回记录**
+  完全一致，因此重启后既能核对旧公告，又能继续按当前状态办理。
+- 并发签发与证据变更由中心复通锁串行化；查询使用快照事务，不会读到半份公告或
+  不符合任一完整处理顺序的通行状态。
+
+### 本地调用
+
+```python
+from patrol_quota.nodes import CenterNode
+center = CenterNode("run/demo/nodes/center")
+center.reopen_request({"request_id": "C-1", "kind": "CLOSURE_SUBMIT",
+                       "payload": {"closure_id": "CL-1", "route_id": "RT-SOUTH-01",
+                                   "start_m": 0, "end_m": 4000, "reason": "落石"}})
+center.reopen_request({"request_id": "N-1", "kind": "NOTICE_ISSUE",
+                       "payload": {"notice_id": "N-1", "route_id": "RT-SOUTH-01",
+                                   "start_m": 0, "end_m": 4000}})
+```
+
+请求类型：`ROUTE_REGISTER`、`CLOSURE_SUBMIT`、`MAINT_RECORD`、`MAINT_CORRECT`、
+`MAINT_REVOKE`、`REPORT_RECORD`、`INSPECTION_RECORD`、`INSPECTION_VOID`、
+`NOTICE_ISSUE`、`BATCH`（`actions` 数组，可引用同批新建的维修版本）。
+
+### 可复跑例子（`patrol_quota/reopen_scenario.py`，随 `run_demo.sh` 自动运行）
+
+路线 `RT-SOUTH-01`（南线·云岭古道，桩号 `[0,12000)`），C 站已出发计划 `C001` 的
+现场回报 `FR-C001-01` 经原有 `SYNC_BATCH` 到中心后被登记为复通回报：
+
+| 时点 | 操作 | 结果 |
+|---|---|---|
+| 12:01 | 提交重叠封闭单 `CL-1[0,4000)`、`CL-2[3000,8000)` | 全段缺证 |
+| 12:05 | `M-101` 挂 CL-1、`M-201`/`M-202` 挂 CL-2 | — |
+| 12:10 | 复核 `INS-1` 引用 C001 回报，确认三项 v1 | `[0,8000)` 待签发 |
+| 12:15 | 签发 `N-1 [0,8000)` | `[0,8000)` 开放，冻结证据 |
+| 12:30 | 更正 `M-201 → v2[3000,6000)` | **只封回 `[3000,6000)`**；`[0,3000)`、`[6000,8000)` 仍开放 |
+| 12:35 | 补复核 `INS-2` 引用 v2 | `[3000,6000)` 待签发，但**不自动开放** |
+| 12:40 | 重新签发 `N-2 [3000,6000)` | `[0,8000)` 恢复全部开放 |
+| 12:44 | CL-3 两份独立复核，作废 `INS-3a` | `INS-3b` 覆盖仍算数 |
+| 12:50 | 批次：更正 M-301 + 复核新版本 | 整批生效，可引用同批新版本 |
+| 12:55 | 批次引用不存在的版本 | 整批回滚 |
+| 12:58 | 重送 N-2 / 改内容 / 重启 | 返回原结果 / 拒绝 / 旧公告可核对 |
+
+运行后查看：
+
+```bash
+cat evidence/reopen_route_status.txt   # 沿路线状态与未满足封闭单
+cat evidence/reopen_notice_N-1.txt     # 公告 N-1 的冻结证据与 [3000,6000) 封回
+python3 -m patrol_quota.query notice N-1 --json
+```
 
 ## 设计取舍
 
@@ -150,3 +268,6 @@ python3 -m patrol_quota.query plan JH-20261202-A003
   操作信封与哈希链结构不变。
 - 模拟时钟与网络事件均为确定性驱动（无真实 sleep/socket），保证截图、测试与
   台账数字可重复；延迟通过模拟器队列显式表达。
+- 复通领域与工时记账是同一中心库里的两套独立事实：复通写操作使用自己的
+  `reopen_seq` 记录版本序号，绝不复用/改动额度、凭证与承诺；现场回报仅作为
+  复核的事实来源被镜像进 `field_reports`，不参与工时计算。

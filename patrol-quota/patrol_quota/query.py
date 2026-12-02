@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .config import DAY, DEFAULT_ROOT, NODE_LABELS
 from .ledger import all_plan_rows, balance_sheet, plan_detail
+from .reopen import ReopenNotFound, get_notice, route_status
 from .store import NodeStore
 
 CSV_COLUMNS = [
@@ -146,6 +147,69 @@ def chain_json(store: NodeStore, plan_id: str) -> int:
     return 0
 
 
+STATE_CN = {
+    "OPEN": "已开放",
+    "MISSING_EVIDENCE": "缺证",
+    "PENDING_ISSUE": "待签发",
+    "UNCLOSED": "未封闭可通行",
+}
+
+
+def print_route_status(store: NodeStore, route_id: str, as_json: bool) -> int:
+    try:
+        status = route_status(store, route_id)
+    except ReopenNotFound as exc:
+        print(f"错误：{exc}")
+        return 1
+    if as_json:
+        print(json.dumps(status, ensure_ascii=False, indent=2))
+        return 0
+    print("=" * 82)
+    print(f"路线 {status['route_id']}  桩号范围 "
+          f"[{status['route_start']}, {status['route_end']})  状态版本 "
+          f"v{status['state_version']}")
+    print("=" * 82)
+    print(f"{'区间':<24}{'状态':<12}未满足封闭单")
+    for seg in status["segments"]:
+        unmet = ",".join(u["closure_id"] for u in seg.get("unmet_closures") or [])
+        print(f"[{seg['start_m']:>6},{seg['end_m']:>6})".ljust(24)
+              + STATE_CN.get(seg["state"], seg["state"]).ljust(12)
+              + (unmet or "—"))
+    print("-" * 82)
+    print("说明：OPEN=已开放，MISSING_EVIDENCE=缺证，PENDING_ISSUE=证据齐备待签发，"
+          "UNCLOSED=未封闭可通行")
+    return 0
+
+
+def print_notice(store: NodeStore, notice_id: str, as_json: bool) -> int:
+    try:
+        notice = get_notice(store, notice_id)
+    except ReopenNotFound as exc:
+        print(f"错误：{exc}")
+        return 1
+    if as_json:
+        print(json.dumps(notice, ensure_ascii=False, indent=2))
+        return 0
+    print("=" * 82)
+    print(f"复通公告 {notice['notice_id']}  路线 {notice['route_id']}  "
+          f"签发 {notice['issued_ts']}  操作 {notice['op_id']}")
+    print(f"签发范围：[{notice['start_m']}, {notice['end_m']})   "
+          f"当前仍开放：{notice['currently_open']}")
+    if notice["broken"]:
+        print("已封回区间：" + ", ".join(
+            f"[{b['start_m']},{b['end_m']})" for b in notice["broken"]))
+    print("=" * 82)
+    print("签发时实际参与覆盖的证据（不随后续更正改变）：")
+    for c in notice["evidence"]["closures"]:
+        print(f"  封闭单 {c['closure_id']} [{c['start']},{c['end']})  {c['reason']}")
+        for p in c["proofs"]:
+            print(f"    维修 {p['maintenance_id']} v{p['maintenance_version']} "
+                  f"[{p['maintenance_start']},{p['maintenance_end']})  ← "
+                  f"复核 {p['inspection_id']} / 回报 {p['report_id']} "
+                  f"(计划 {p['plan_id']})  证明 [{p['proof_start']},{p['proof_end']})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrol_quota.query")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -159,6 +223,14 @@ def main(argv: list[str] | None = None) -> int:
     p_list.add_argument("--day", default=DAY)
     p_list.add_argument("--csv", action="store_true")
     p_list.add_argument("--root", default=str(DEFAULT_ROOT))
+    p_route = sub.add_parser("route", help="沿路线返回连续通行状态区间")
+    p_route.add_argument("route_id")
+    p_route.add_argument("--json", action="store_true")
+    p_route.add_argument("--root", default=str(DEFAULT_ROOT))
+    p_notice = sub.add_parser("notice", help="按公告号读取不可变签发快照")
+    p_notice.add_argument("notice_id")
+    p_notice.add_argument("--json", action="store_true")
+    p_notice.add_argument("--root", default=str(DEFAULT_ROOT))
     args = parser.parse_args(argv)
 
     store = open_center(Path(args.root))
@@ -169,6 +241,10 @@ def main(argv: list[str] | None = None) -> int:
             return chain_json(store, args.plan_id)
         if args.cmd == "commitments":
             return commitments_table(store, args.day, args.csv)
+        if args.cmd == "route":
+            return print_route_status(store, args.route_id, args.json)
+        if args.cmd == "notice":
+            return print_notice(store, args.notice_id, args.json)
     finally:
         store.close()
     return 2

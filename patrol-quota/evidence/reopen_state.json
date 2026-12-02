@@ -1,0 +1,458 @@
+{
+  "inspections": [
+    {
+      "end_m": 8000,
+      "inspection_id": "INS-1",
+      "note": "现场复核三段维修",
+      "report_id": "FR-C001-01",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 0
+    },
+    {
+      "end_m": 6000,
+      "inspection_id": "INS-2",
+      "note": "针对缩窄后的 v2 复核",
+      "report_id": "FR-C001-01",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 3000
+    },
+    {
+      "end_m": 10000,
+      "inspection_id": "INS-3a",
+      "note": "",
+      "report_id": "FR-C001-01",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 9000
+    },
+    {
+      "end_m": 10000,
+      "inspection_id": "INS-3b",
+      "note": "",
+      "report_id": "FR-C001-01",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 9000
+    },
+    {
+      "end_m": 9500,
+      "inspection_id": "INS-4",
+      "note": "",
+      "report_id": "FR-C001-01",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 9000
+    }
+  ],
+  "maintenance_versions": [
+    {
+      "closure_id": "CL-1",
+      "description": "清除落石、加固边坡",
+      "end_m": 4000,
+      "maintenance_id": "M-101",
+      "revoked": 0,
+      "start_m": 0,
+      "version": 1
+    },
+    {
+      "closure_id": "CL-2",
+      "description": "路基注浆并回填（西段）",
+      "end_m": 8000,
+      "maintenance_id": "M-201",
+      "revoked": 0,
+      "start_m": 3000,
+      "version": 1
+    },
+    {
+      "closure_id": "CL-2",
+      "description": "复核后缩窄：西段只需 K3+000–K6+000",
+      "end_m": 6000,
+      "maintenance_id": "M-201",
+      "revoked": 0,
+      "start_m": 3000,
+      "version": 2
+    },
+    {
+      "closure_id": "CL-2",
+      "description": "路基注浆并回填（东段）",
+      "end_m": 8000,
+      "maintenance_id": "M-202",
+      "revoked": 0,
+      "start_m": 6000,
+      "version": 1
+    },
+    {
+      "closure_id": "CL-3",
+      "description": "涵洞修复",
+      "end_m": 10000,
+      "maintenance_id": "M-301",
+      "revoked": 0,
+      "start_m": 9000,
+      "version": 1
+    },
+    {
+      "closure_id": "CL-3",
+      "description": "分两次修复，先西半段",
+      "end_m": 9500,
+      "maintenance_id": "M-301",
+      "revoked": 0,
+      "start_m": 9000,
+      "version": 2
+    }
+  ],
+  "notices": [
+    {
+      "broken": [
+        {
+          "end_m": 6000,
+          "start_m": 3000
+        }
+      ],
+      "currently_open": [
+        [
+          0,
+          3000
+        ],
+        [
+          6000,
+          8000
+        ]
+      ],
+      "end_m": 8000,
+      "evidence": {
+        "closures": [
+          {
+            "closure_id": "CL-1",
+            "end": 4000,
+            "proofs": [
+              {
+                "inspection_id": "INS-1",
+                "inspection_version": 1,
+                "maintenance_end": 4000,
+                "maintenance_id": "M-101",
+                "maintenance_start": 0,
+                "maintenance_version": 1,
+                "plan_id": "JH-20261202-C001",
+                "proof_end": 4000,
+                "proof_start": 0,
+                "report_event_ts": "11:06",
+                "report_id": "FR-C001-01",
+                "report_received_ts": "11:06"
+              }
+            ],
+            "reason": "K0+000–K4+000 边坡落石",
+            "start": 0
+          },
+          {
+            "closure_id": "CL-2",
+            "end": 8000,
+            "proofs": [
+              {
+                "inspection_id": "INS-1",
+                "inspection_version": 1,
+                "maintenance_end": 8000,
+                "maintenance_id": "M-201",
+                "maintenance_start": 3000,
+                "maintenance_version": 1,
+                "plan_id": "JH-20261202-C001",
+                "proof_end": 8000,
+                "proof_start": 3000,
+                "report_event_ts": "11:06",
+                "report_id": "FR-C001-01",
+                "report_received_ts": "11:06"
+              },
+              {
+                "inspection_id": "INS-1",
+                "inspection_version": 1,
+                "maintenance_end": 8000,
+                "maintenance_id": "M-202",
+                "maintenance_start": 6000,
+                "maintenance_version": 1,
+                "plan_id": "JH-20261202-C001",
+                "proof_end": 8000,
+                "proof_start": 6000,
+                "report_event_ts": "11:06",
+                "report_id": "FR-C001-01",
+                "report_received_ts": "11:06"
+              }
+            ],
+            "reason": "K3+000–K8+000 路基塌方",
+            "start": 3000
+          }
+        ],
+        "field_reports": [
+          {
+            "event_ts": "11:06",
+            "plan_id": "JH-20261202-C001",
+            "received_ts": "11:06",
+            "report_id": "FR-C001-01",
+            "summary": "云岭古道段巡查完成，转拨额度当日使用完毕"
+          }
+        ],
+        "inspections": [
+          {
+            "end": 8000,
+            "inspection_id": "INS-1",
+            "maintenance_id": "M-202",
+            "maintenance_version": 1,
+            "proof_end": 8000,
+            "proof_start": 6000,
+            "report_id": "FR-C001-01",
+            "route_id": "RT-SOUTH-01",
+            "start": 0
+          }
+        ],
+        "maintenance_versions": [
+          {
+            "closure_id": "CL-1",
+            "description": "清除落石、加固边坡",
+            "end": 4000,
+            "maintenance_id": "M-101",
+            "start": 0,
+            "version": 1
+          },
+          {
+            "closure_id": "CL-2",
+            "description": "路基注浆并回填（西段）",
+            "end": 8000,
+            "maintenance_id": "M-201",
+            "start": 3000,
+            "version": 1
+          },
+          {
+            "closure_id": "CL-2",
+            "description": "路基注浆并回填（东段）",
+            "end": 8000,
+            "maintenance_id": "M-202",
+            "start": 6000,
+            "version": 1
+          }
+        ],
+        "state_version": 10,
+        "target": [
+          0,
+          8000
+        ]
+      },
+      "evidence_state_version": 10,
+      "issued_open_range": [
+        [
+          0,
+          8000
+        ]
+      ],
+      "issued_ts": "12:15",
+      "notice_id": "N-1",
+      "op_id": "REOPEN-N1",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 0
+    },
+    {
+      "broken": [],
+      "currently_open": [
+        [
+          3000,
+          6000
+        ]
+      ],
+      "end_m": 6000,
+      "evidence": {
+        "closures": [
+          {
+            "closure_id": "CL-1",
+            "end": 4000,
+            "proofs": [
+              {
+                "inspection_id": "INS-1",
+                "inspection_version": 1,
+                "maintenance_end": 4000,
+                "maintenance_id": "M-101",
+                "maintenance_start": 0,
+                "maintenance_version": 1,
+                "plan_id": "JH-20261202-C001",
+                "proof_end": 4000,
+                "proof_start": 3000,
+                "report_event_ts": "11:06",
+                "report_id": "FR-C001-01",
+                "report_received_ts": "11:06"
+              }
+            ],
+            "reason": "K0+000–K4+000 边坡落石",
+            "start": 0
+          },
+          {
+            "closure_id": "CL-2",
+            "end": 8000,
+            "proofs": [
+              {
+                "inspection_id": "INS-2",
+                "inspection_version": 1,
+                "maintenance_end": 6000,
+                "maintenance_id": "M-201",
+                "maintenance_start": 3000,
+                "maintenance_version": 2,
+                "plan_id": "JH-20261202-C001",
+                "proof_end": 6000,
+                "proof_start": 3000,
+                "report_event_ts": "11:06",
+                "report_id": "FR-C001-01",
+                "report_received_ts": "11:06"
+              }
+            ],
+            "reason": "K3+000–K8+000 路基塌方",
+            "start": 3000
+          }
+        ],
+        "field_reports": [
+          {
+            "event_ts": "11:06",
+            "plan_id": "JH-20261202-C001",
+            "received_ts": "11:06",
+            "report_id": "FR-C001-01",
+            "summary": "云岭古道段巡查完成，转拨额度当日使用完毕"
+          }
+        ],
+        "inspections": [
+          {
+            "end": 8000,
+            "inspection_id": "INS-1",
+            "maintenance_id": "M-101",
+            "maintenance_version": 1,
+            "proof_end": 4000,
+            "proof_start": 3000,
+            "report_id": "FR-C001-01",
+            "route_id": "RT-SOUTH-01",
+            "start": 0
+          },
+          {
+            "end": 6000,
+            "inspection_id": "INS-2",
+            "maintenance_id": "M-201",
+            "maintenance_version": 2,
+            "proof_end": 6000,
+            "proof_start": 3000,
+            "report_id": "FR-C001-01",
+            "route_id": "RT-SOUTH-01",
+            "start": 3000
+          }
+        ],
+        "maintenance_versions": [
+          {
+            "closure_id": "CL-1",
+            "description": "清除落石、加固边坡",
+            "end": 4000,
+            "maintenance_id": "M-101",
+            "start": 0,
+            "version": 1
+          },
+          {
+            "closure_id": "CL-2",
+            "description": "复核后缩窄：西段只需 K3+000–K6+000",
+            "end": 6000,
+            "maintenance_id": "M-201",
+            "start": 3000,
+            "version": 2
+          }
+        ],
+        "state_version": 13,
+        "target": [
+          3000,
+          6000
+        ]
+      },
+      "evidence_state_version": 13,
+      "issued_open_range": [
+        [
+          3000,
+          6000
+        ]
+      ],
+      "issued_ts": "12:40",
+      "notice_id": "N-2",
+      "op_id": "REOPEN-N2",
+      "route_id": "RT-SOUTH-01",
+      "start_m": 3000
+    }
+  ],
+  "route": "RT-SOUTH-01",
+  "status": {
+    "closures": [
+      {
+        "closure_id": "CL-1",
+        "end": 4000,
+        "op_id": "REOPEN-CL1",
+        "reason": "K0+000–K4+000 边坡落石",
+        "start": 0,
+        "submitted_ts": "12:01"
+      },
+      {
+        "closure_id": "CL-2",
+        "end": 8000,
+        "op_id": "REOPEN-CL2",
+        "reason": "K3+000–K8+000 路基塌方",
+        "start": 3000,
+        "submitted_ts": "12:02"
+      },
+      {
+        "closure_id": "CL-3",
+        "end": 10000,
+        "op_id": "REOPEN-CL3",
+        "reason": "K9+000–K10+000 涵洞破损",
+        "start": 9000,
+        "submitted_ts": "12:42"
+      }
+    ],
+    "route_end": 12000,
+    "route_id": "RT-SOUTH-01",
+    "route_start": 0,
+    "segments": [
+      {
+        "end_m": 8000,
+        "label": "已开放",
+        "start_m": 0,
+        "state": "OPEN"
+      },
+      {
+        "end_m": 9000,
+        "label": "未封闭可通行",
+        "start_m": 8000,
+        "state": "UNCLOSED"
+      },
+      {
+        "end_m": 9500,
+        "label": "证据齐备待签发",
+        "start_m": 9000,
+        "state": "PENDING_ISSUE"
+      },
+      {
+        "end_m": 10000,
+        "label": "缺证",
+        "start_m": 9500,
+        "state": "MISSING_EVIDENCE",
+        "unmet_closures": [
+          {
+            "closure_id": "CL-3",
+            "end": 10000,
+            "start": 9000
+          }
+        ]
+      },
+      {
+        "end_m": 12000,
+        "label": "未封闭可通行",
+        "start_m": 10000,
+        "state": "UNCLOSED"
+      }
+    ],
+    "state_version": 20,
+    "summary": {
+      "MISSING_EVIDENCE": 500,
+      "OPEN": 8000,
+      "PENDING_ISSUE": 500,
+      "UNCLOSED": 3000
+    }
+  },
+  "voids": [
+    {
+      "inspection_id": "INS-3a",
+      "note": "该次复核记录有误，作废"
+    }
+  ]
+}

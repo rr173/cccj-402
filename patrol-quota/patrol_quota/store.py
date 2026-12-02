@@ -114,6 +114,144 @@ CREATE TABLE IF NOT EXISTS outbox (
     status TEXT DEFAULT 'QUEUED',
     attempts INTEGER DEFAULT 0
 );
+
+-- ---------------------------------------------------------------------------
+-- 中心复通（道路封闭单 / 维修登记 / 现场回报引用 / 复核 / 复通公告）
+-- 半开区间 [起始桩号, 终止桩号)，单位：米，整数。
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS routes (
+    route_id TEXT PRIMARY KEY,
+    name TEXT,
+    route_start INTEGER NOT NULL,
+    route_end INTEGER NOT NULL,
+    created_op TEXT,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS closures (
+    closure_id TEXT PRIMARY KEY,
+    route_id TEXT NOT NULL,
+    start_m INTEGER NOT NULL,
+    end_m INTEGER NOT NULL,
+    reason TEXT,
+    submitted_ts TEXT,
+    submit_op TEXT,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS maint_versions (
+    maintenance_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    closure_id TEXT NOT NULL,
+    route_id TEXT NOT NULL,
+    start_m INTEGER NOT NULL,
+    end_m INTEGER NOT NULL,
+    description TEXT,
+    revoked INTEGER NOT NULL DEFAULT 0,
+    revoke_note TEXT,
+    revoke_seq INTEGER,
+    recorded_ts TEXT,
+    op_id TEXT NOT NULL,
+    updated_seq INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (maintenance_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS maint_current (
+    maintenance_id TEXT PRIMARY KEY,
+    version INTEGER NOT NULL,
+    closure_id TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS inspections (
+    inspection_id TEXT PRIMARY KEY,
+    inspection_version INTEGER NOT NULL,
+    route_id TEXT NOT NULL,
+    report_id TEXT NOT NULL,
+    plan_id TEXT,
+    start_m INTEGER NOT NULL,
+    end_m INTEGER NOT NULL,
+    note TEXT,
+    recorded_ts TEXT,
+    op_id TEXT NOT NULL,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS inspection_refs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inspection_id TEXT NOT NULL,
+    inspection_version INTEGER NOT NULL,
+    maintenance_id TEXT NOT NULL,
+    maintenance_version INTEGER NOT NULL,
+    closure_id TEXT NOT NULL,
+    proof_start INTEGER NOT NULL,
+    proof_end INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS inspection_voids (
+    inspection_id TEXT PRIMARY KEY,
+    void_version INTEGER NOT NULL,
+    note TEXT,
+    recorded_ts TEXT,
+    op_id TEXT NOT NULL,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS field_reports (
+    report_id TEXT PRIMARY KEY,
+    route_id TEXT NOT NULL,
+    plan_id TEXT,
+    plan_status TEXT,
+    event_ts TEXT,
+    summary TEXT,
+    received_ts TEXT,
+    op_id TEXT NOT NULL,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS reopen_notices (
+    notice_id TEXT PRIMARY KEY,
+    route_id TEXT NOT NULL,
+    start_m INTEGER NOT NULL,
+    end_m INTEGER NOT NULL,
+    issued_ts TEXT,
+    op_id TEXT NOT NULL,
+    updated_seq INTEGER NOT NULL DEFAULT 0,
+    evidence TEXT NOT NULL
+);
+
+-- 公告在某段位置被“封回”的记录：证据/封闭变更使已开放位置不再具备条件时，
+-- 该公告在这段区间上的开放效力随提交立即失效；之后补证也不会自动恢复。
+CREATE TABLE IF NOT EXISTS notice_breaks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    notice_id TEXT NOT NULL,
+    route_id TEXT NOT NULL,
+    start_m INTEGER NOT NULL,
+    end_m INTEGER NOT NULL,
+    cause_request TEXT,
+    cause_op TEXT,
+    updated_seq INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS reopen_failures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    notice_id TEXT NOT NULL,
+    route_id TEXT NOT NULL,
+    req_start INTEGER NOT NULL,
+    req_end INTEGER NOT NULL,
+    blocked TEXT NOT NULL,
+    unmet TEXT NOT NULL,
+    recorded_ts TEXT,
+    op_id TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reopen_requests (
+    request_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    result TEXT NOT NULL,
+    recorded_ts TEXT,
+    op_id TEXT NOT NULL
+);
 """
 
 
@@ -128,6 +266,7 @@ class NodeStore:
         self.conn.execute("PRAGMA synchronous=FULL")
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.lock = threading.RLock()
+        self._tx_depth = 0
         self.conn.executescript(SCHEMA)
         self.conn.commit()
 
@@ -139,7 +278,8 @@ class NodeStore:
     def execute(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Cursor:
         with self.lock:
             cur = self.conn.execute(sql, tuple(params))
-            self.conn.commit()
+            if self._tx_depth == 0:
+                self.conn.commit()
             return cur
 
     def query(self, sql: str, params: Iterable[Any] = ()) -> list[sqlite3.Row]:
@@ -153,7 +293,7 @@ class NodeStore:
             return cur.fetchone()
 
     def transaction(self):
-        """返回一个事务上下文（持锁）；异常回滚。"""
+        """返回一个事务上下文（持锁、可嵌套）；最外层异常整体回滚。"""
         return _Tx(self)
 
     def set_meta(self, key: str, value: str) -> None:
@@ -202,14 +342,18 @@ class _Tx:
 
     def __enter__(self) -> NodeStore:
         self.store.lock.acquire()
-        self.store.conn.execute("BEGIN IMMEDIATE")
+        if self.store._tx_depth == 0:
+            self.store.conn.execute("BEGIN IMMEDIATE")
+        self.store._tx_depth += 1
         return self.store
 
     def __exit__(self, exc_type, exc, tb) -> None:
+        self.store._tx_depth -= 1
         try:
-            if exc_type is None:
-                self.store.conn.commit()
-            else:
-                self.store.conn.rollback()
+            if self.store._tx_depth == 0:
+                if exc_type is None:
+                    self.store.conn.commit()
+                else:
+                    self.store.conn.rollback()
         finally:
             self.store.lock.release()

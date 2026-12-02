@@ -72,6 +72,8 @@ def apply_operation(store: NodeStore, op: Op) -> str:
     elif t == "STATION_BATCH_INGESTED":
         for raw in p.get("ops", []):
             apply_operation(store, Op.from_dict(raw))
+        from .reopen import mirror_field_reports
+        mirror_field_reports(store, p.get("ops", []))
         store.execute(
             "INSERT OR IGNORE INTO ingested_batches(batch_id,station,msg_id,op_count,applied_ts) "
             "VALUES(?,?,?,?,?)",
@@ -177,6 +179,10 @@ def apply_operation(store: NodeStore, op: Op) -> str:
         if p.get("msg_id"):
             store.mark_message(p["msg_id"], "RETURN_ACK", "CENTER", op.ts)
         store.set_meta("last_return_ack", p["return_id"])
+
+    elif t.startswith("REOPEN_"):
+        from .reopen import replay_journaled
+        replay_journaled(store, op)
 
     elif t == "SYNC_ACK_RECEIVED":
         if p.get("msg_id"):

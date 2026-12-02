@@ -22,6 +22,7 @@ from .config import (
 )
 from .journal import Journal, Op
 from .ledger import apply_operation, balance_sheet
+from .reopen import route_status
 from .network import Message
 from .nodes import StationNode
 from .store import NodeStore
@@ -108,11 +109,46 @@ def verify_and_rebuild(root: Path) -> ReplayReport:
             all_equal &= equal
             rep.check(f"{node_id} 重建库与运行库额度快照一致", equal,
                       f"held={a['held_active']} cap={a['cap']}")
+            if node_id == CENTER:
+                reopen_a = _reopen_digest(rebuilt)
+                reopen_b = _reopen_digest(live)
+                reopen_equal = reopen_a == reopen_b
+                all_equal &= reopen_equal
+                rep.check("中心重建库与运行库复通状态一致（路线/公告/封回）",
+                          reopen_equal,
+                          f"routes={len(reopen_a['routes'])} "
+                          f"notices={reopen_a['notices']} "
+                          f"breaks={reopen_a['breaks']}")
+                if reopen_a["notices"]:
+                    rep.check("复通公告可读且证据不随重建改变",
+                              all(r.get("evidence") for r in reopen_a["notice_rows"]))
         finally:
             rebuilt.close()
             live.close()
     rep.check("四个节点全部可由操作文件重放重建", all_equal)
     return rep
+
+
+def _reopen_digest(store: NodeStore) -> dict[str, Any]:
+    routes = [r["route_id"] for r in store.query("SELECT route_id FROM routes ORDER BY route_id")]
+    statuses = {rid: route_status(store, rid) for rid in routes}
+    notice_rows = [json.loads(json.dumps(_notice_public(store, r["notice_id"]),
+                                         default=str, sort_keys=True))
+                   for r in store.query("SELECT notice_id FROM reopen_notices "
+                                        "ORDER BY notice_id")]
+    breaks = store.query_one("SELECT COUNT(*) c FROM notice_breaks")["c"]
+    for row in notice_rows:
+        # 签发时冻结的证据必须完整且可读
+        if not row.get("issued_open_range") or not row.get("evidence"):
+            raise ValueError(f"公告 {row.get('notice_id')} 缺少冻结证据或开放范围")
+    return {"routes": routes, "statuses": statuses,
+            "notices": len(notice_rows), "notice_rows": notice_rows,
+            "breaks": int(breaks)}
+
+
+def _notice_public(store: NodeStore, notice_id: str) -> dict[str, Any]:
+    from .reopen import get_notice
+    return get_notice(store, notice_id)
 
 
 def build_return_replay_lines(root: Path | str) -> ReplayReport:

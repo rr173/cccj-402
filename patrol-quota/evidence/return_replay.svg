@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1144" viewBox="0 0 1280 1144">
+<rect width="100%" height="100%" fill="#0b0f17"/>
+<rect x="0" y="0" width="1280" height="52" fill="#1a2333"/>
+<circle cx="26" cy="26" r="7" fill="#ff5f57"/>
+<circle cx="50" cy="26" r="7" fill="#febc2e"/>
+<circle cx="74" cy="26" r="7" fill="#28c840"/>
+<text x="104" y="32" font-family="sans-serif" font-size="16" fill="#8b9bb4">归还响应重放 · A 还 1 转 C · 额度恒为 10</text>
+<text x="28" y="70" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">$ python -m patrol_quota.replay return-ack --root run/demo</text>
+<text x="28" y="96" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#c4b5fd" xml:space="preserve">[patrol-quota] 断链操作文件重放 · 归还响应（RETURN_ACK）</text>
+<text x="28" y="122" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#c4b5fd" xml:space="preserve">[capture] 捕获消息 MSG-RET-ACK-001: CENTER -&gt; ST-A kind=RETURN_ACK ts=09:45</text>
+<text x="28" y="148" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#c4b5fd" xml:space="preserve">[capture] 幂等键 return_id=RET-A-001 units=1 依据计划 JH-20261202-A003（更正未出发）</text>
+<text x="28" y="174" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+<text x="28" y="200" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 1) 操作文件哈希链校验 --</text>
+<text x="28" y="226" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] CENTER  链完整 — ops=27 tip=40ddf497dafe…</text>
+<text x="28" y="252" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-A    链完整 — ops=13 tip=4d6da066fbda…</text>
+<text x="28" y="278" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-B    链完整 — ops=4 tip=c5c7de190350…</text>
+<text x="28" y="304" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-C    链完整 — ops=5 tip=85283f684629…</text>
+<text x="28" y="330" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+<text x="28" y="356" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 2) 从操作文件重建本地库并核对共享额度 --</text>
+<text x="28" y="382" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 重建中心台账与运行库快照一致</text>
+<text x="28" y="408" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">       今日上限 cap(2026-12-02) = 10（固定，归还不增加上限）</text>
+<text x="28" y="434" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">       凭证 TKT-ST-A-20261202      ST-A   granted=4 returned=1 active=3 [PRECLAIM]</text>
+<text x="28" y="460" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">       凭证 TKT-ST-B-20261202      ST-B   granted=4 returned=0 active=4 [PRECLAIM]</text>
+<text x="28" y="486" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">       凭证 TKT-ST-C-20261202      ST-C   granted=1 returned=0 active=1 [TRANSFER]</text>
+<text x="28" y="512" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">       有效承诺合计 held_active = 8 &lt;= cap = 10；空闲 free = 2</text>
+<text x="28" y="538" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] A3 + B4 + C1 = 8，未超过限额 10</text>
+<text x="28" y="564" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+<text x="28" y="590" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 3) 重放“归还响应”（严格幂等路径） --</text>
+<text x="28" y="616" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 归还响应 HMAC 签名有效</text>
+<text x="28" y="642" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">  全量重建 A 库重放 #1 -&gt; DUP_MESSAGE</text>
+<text x="28" y="668" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">  全量重建 A 库重放 #2 -&gt; DUP_MESSAGE</text>
+<text x="28" y="694" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 已处理过的归还响应被幂等去重（不二次入账）</text>
+<text x="28" y="720" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">  剔除原回执操作重建 A 库后重放 #1 -&gt; RETURN_ACK_CONFIRMED（重新登记回执）</text>
+<text x="28" y="746" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">  同一响应再重放   #2 -&gt; DUP_MESSAGE</text>
+<text x="28" y="772" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 响应首次重放可补登记、再次重放去重</text>
+<text x="28" y="798" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 重放后 A 凭证为 granted=4 returned=1 active=3（冲销而非新增）</text>
+<text x="28" y="824" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+<text x="28" y="850" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 4) 反例：把归还响应当成“限额之上的新增额度”的非幂等重放 --</text>
+<text x="28" y="876" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#fbbf24" xml:space="preserve">  buggy_replay: pool = cap(10) + ack.units(1) = 11</text>
+<text x="28" y="902" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#fbbf24" xml:space="preserve">  [OK] 反例确实会把额度错误变成 11（用于对照防护）</text>
+<text x="28" y="928" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 本系统严格路径重放后 cap 仍为 10、承诺合计仍为 8</text>
+<text x="28" y="954" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+<text x="28" y="980" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">结论：A 归还的 1 单位是对预领凭证的冲销（TKT-A 4→3），不是限额之外的新额度；</text>
+<text x="28" y="1006" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">      中心转拨 C 后 A3+B4+C1=8 ≤ 10。归还响应无论重放多少次、恢复多少并发，</text>
+<text x="28" y="1032" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve">      都受 op_id/msg_id/return_id 幂等约束，份额不重复、额度不会变成 11。</text>
+<text x="28" y="1058" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
+</svg>

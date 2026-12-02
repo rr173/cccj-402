@@ -23,6 +23,11 @@ python3 -m patrol_quota.query plan JH-20261202-A003 > evidence/plan_JH-20261202-
 python3 -m patrol_quota.query plan JH-20261202-B001 > evidence/plan_JH-20261202-B001.txt
 python3 -m patrol_quota.query plan JH-20261202-C001 > evidence/plan_JH-20261202-C001.txt
 
+echo "== [4b/5] 中心复通入口：沿路线状态与不可变公告快照 =="
+python3 -m patrol_quota.query route RT-SOUTH-01 > evidence/reopen_route_status.txt
+python3 -m patrol_quota.query notice N-1 > evidence/reopen_notice_N-1.txt
+python3 -m patrol_quota.query notice N-2 > evidence/reopen_notice_N-2.txt
+
 echo "== [5/5] 运行不变量测试 =="
 python3 -m unittest discover -s tests -v
 
@@ -30,8 +35,11 @@ echo
 echo "全部完成。关键证据："
 echo "  evidence/return_replay.png      归还响应重放截图（额度不会变成 11）"
 echo "  evidence/return_replay.txt      重放命令完整输出"
-echo "  evidence/transcript.txt         完整演示终端记录（32 项验收）"
+echo "  evidence/transcript.txt         完整演示终端记录（58 项验收）"
 echo "  evidence/commitments_by_plan.csv 按计划号/人/路线/实际时长的承诺台账"
 echo "  evidence/plan_JH-20261202-A003.txt  计划号 A003 全链路（更正→归还→转 C）"
 echo "  evidence/network_capture.jsonl  显式网络模拟全量事件捕获"
+echo "  evidence/reopen_route_status.txt 沿路线连续通行状态（开放/缺证/待签发）"
+echo "  evidence/reopen_notice_N-1.txt  公告 N-1 不可变签发证据与部分封回"
+echo "  evidence/reopen_state.json      复通完整台账（版本/复核/公告/封回）"
 echo "  run/demo/nodes/<node>/          四个独立本地库 + 操作文件 + 纸质简报"
