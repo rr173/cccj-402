@@ -49,10 +49,10 @@ $ python -m patrol_quota.replay return-ack --root run/demo
 [capture] 幂等键 return_id=RET-A-001 units=1 依据计划 JH-20261202-A003（更正未出发）
 
 -- 1) 操作文件哈希链校验 --
-  [OK] CENTER  链完整 — ops=6 tip=6db8ad312b25…
-  [OK] ST-A    链完整 — ops=10 tip=9d495ac450ea…
-  [OK] ST-B    链完整 — ops=2 tip=b1c8aa835bea…
-  [OK] ST-C    链完整 — ops=3 tip=03b8f49751cd…
+  [OK] CENTER  链完整 — ops=6 tip=f6909bcf730f…
+  [OK] ST-A    链完整 — ops=10 tip=2f9a90268eaf…
+  [OK] ST-B    链完整 — ops=2 tip=0e9627c92298…
+  [OK] ST-C    链完整 — ops=3 tip=4d132a9d4ac0…
 
 -- 2) 从操作文件重建本地库并核对共享额度 --
   [OK] 重建中心台账与运行库快照一致
@@ -112,14 +112,14 @@ $ python -m patrol_quota.replay return-ack --root run/demo
   [OK]   终态共享额度不变量：cap=10，A3+B4+C1=8 ≤ 10，无负占用 — {"TKT-ST-A-20261202": 3, "TKT-ST-B-20261202": 4, "TKT-ST-C-20261202": 1}
 $ python -m patrol_quota.replay rebuild --root /workspace/patrol-quota/run/demo
 [replay] 仅使用各节点 journal/ops.jsonl 重建本地库，不复制原 state.db
-  [OK] CENTER 哈希链/签名完整（10 条操作） — tip=f7ac4fbfe574ba2c…
+  [OK] CENTER 哈希链/签名完整（10 条操作） — tip=92d87f1e7cb9dd39…
   [OK] CENTER 重建库与运行库额度快照一致 — held=8 cap=10
   [OK] 中心重建库与运行库复通状态一致（路线/公告/封回） — routes=0 notices=0 breaks=0
-  [OK] ST-A 哈希链/签名完整（13 条操作） — tip=4d6da066fbda09f2…
+  [OK] ST-A 哈希链/签名完整（13 条操作） — tip=60ab8671342b857b…
   [OK] ST-A 重建库与运行库额度快照一致 — held=3 cap=None
-  [OK] ST-B 哈希链/签名完整（4 条操作） — tip=c5c7de190350dca4…
+  [OK] ST-B 哈希链/签名完整（4 条操作） — tip=640df4e80198c247…
   [OK] ST-B 重建库与运行库额度快照一致 — held=4 cap=None
-  [OK] ST-C 哈希链/签名完整（5 条操作） — tip=85283f6846292e0d…
+  [OK] ST-C 哈希链/签名完整（5 条操作） — tip=a9e4b85f9f7ec1d6…
   [OK] ST-C 重建库与运行库额度快照一致 — held=1 cap=None
   [OK] 四个节点全部可由操作文件重放重建
   [OK]   全部节点哈希链完整且可由操作文件重建、快照一致
@@ -189,8 +189,100 @@ $ python -m patrol_quota.replay rebuild --root /workspace/patrol-quota/run/demo
   [OK]   重启后沿路线通行状态不变 — [[0, 8000, "OPEN"], [8000, 9000, "UNCLOSED"], [9000, 9500, "PENDING_ISSUE"], [9500, 10000, "MISSING_EVIDENCE"], [10000, 12000, "UNCLOSED"]]
   [OK]   重启后仍可按当前状态继续办理（待签发位置仍在）
 
+━━━ 步骤 1 · 登记两条已登记路线与四个巡护车班次（含同分钟换乘） ━━━
+  主路线 RT-SOUTH-01 已存在于既有复通台账，运输服务直接读取其通行状态
+  [OK]   班次 TR-SH-P1 登记成功 — ST-A→ST-B 13:20-14:20
+  [OK]   班次 TR-SH-P2 登记成功 — ST-B→ST-C 14:20-15:20
+  [OK]   班次 TR-SH-A1 登记成功 — ST-A→ST-B 14:40-15:40
+  [OK]   班次 TR-SH-A2 登记成功 — ST-B→ST-C 15:40-16:40
+  [OK]   班次 TR-SH-C1 登记成功 — ST-A→ST-B 17:30-18:30
+  [OK]   班次 TR-SH-C2 登记成功 — ST-B→ST-C 18:30-19:30
+  [OK]   两个待送物件按优先级 10 的电池在前、优先级 5 的记录在后
+
+━━━ 步骤 2 · 按优先级/编号排程：选择最快主接力，P1/P2 各占两件车位 ━━━
+  [OK]   电池 BAT-001 纳入主接力 P1→P2，15:20 送达 — {"BAT-001": {"shift_ids": ["TR-SH-P1", "TR-SH-P2"], "leg_ids": ["LEG-BAT-001-V1-1-TR-SH-P1", "LEG-BAT-001-V1-2-TR-SH-P2"], "final_arrive_min": 920, "final_arrive_hm": "15:20"}, "PAPER-001": {"shift_ids": ["TR-SH-P1", "TR-SH-P2"], "leg_ids": ["LEG-PAPER-001-V1-1-TR-SH-P1", "LEG-PAPER-001-V1-2-TR-SH-P2"], "final_arrive_min": 920, "final_arrive_hm": "15:20"}}
+  [OK]   主班次 P1/P2 各被两件预留占满：used=2/capacity=2/free=0
+
+━━━ 步骤 3 · 13:10 中心为 BAT-001 的当前下一班 P1 签发凭据，A 站本地收存 ━━━
+  [OK]   A 站收到验签凭据并落本地库；重复凭据投递只保留一份 — ack={'status': 'CREDENTIAL_RECEIVED', 'credential_id': 'TC-BAT-001-01', 'object_id': 'BAT-001', 'shift_id': 'TR-SH-P1', 'station_id': 'ST-A'}; dup={'status': 'CREDENTIAL_DUPLICATE', 'credential_id': 'TC-BAT-001-01', 'station_id': 'ST-A'}
+  [OK]   凭据只能签给当前下一班 P1；腿状态转为 CREDENTIALED
+
+━━━ 步骤 4 · 13:15 通过既有中心复通入口提交 CL-TR-RELAY-1[2000,5000) ━━━
+  [OK]   复通封闭单提交成功（原工时/复通入口未被改动） — {'status': 'APPLIED', 'request_id': 'TR-REOPEN-CL-RELAY', 'kind': 'CLOSURE_SUBMIT', 'closure_id': 'CL-TR-RELAY-1', 'route_id': 'RT-SOUTH-01', 'start_m': 2000, 'end_m': 5000, 'op_id': 'OP-REOPEN-TR-REO
+  [OK]   全段判定使 P1[1000,4000) 与 P2[4000,7000) 均不可通行 — {"route_id": "RT-SOUTH-01", "affected_shift_ids": ["TR-SH-P1", "TR-SH-P2"], "invalidated_object_ids": ["BAT-001"], "invalidated_leg_ids": []}
+  [OK]   BAT 已签发的 P1 凭据保留为未结清；其未签发 P2 整段接力失效
+  [OK]   PAPER 尚未签发的 P1/P2 整条接力全部失效并释放预留
+  [OK]   封路后 P1 只剩 BAT 凭据车位 1 个，P2 无占用
+
+━━━ 步骤 5 · 13:17 中心进程重启，核验运输安排与未结清凭据持久化 ━━━
+  [OK]   重启后仍能查到唯一未结清凭据 TC-BAT-001-01
+  [OK]   重启后失效腿状态仍在，PAPER 回到在站待排程
+
+━━━ 步骤 6 · 13:20 重新排程：PAPER 改用可换乘备选 A1→A2；BAT 仍被凭据锁住 ━━━
+  [OK]   PAPER 纳入备选接力 A1→A2（16:40 到达，早于其 20:00 截止） — {"PAPER-001": {"shift_ids": ["TR-SH-A1", "TR-SH-A2"], "leg_ids": ["LEG-PAPER-001-V2-1-TR-SH-A1", "LEG-PAPER-001-V2-2-TR-SH-A2"], "final_arrive_min": 1000, "final_arrive_hm": "16:40"}}
+  [OK]   等待回执的 BAT 不参与排程，返回 WAITING_RECEIPT
+  [OK]   未结清期间不能为 BAT 的备选班次另签凭据/另行交出
+
+━━━ 步骤 7 · 13:22 A 站断链；13:25 站点本地登记“确认未装运” ━━━
+  [OK]   A 站本地生成唯一最终未装运回执；重复登记不新增回执
+  [OK]   断链期间回执投递被模拟器阻断，中心仍只见 ISSUED 凭据且无回执入账
+  [OK]   即使班次已过/时钟继续，未结清凭据仍可查询，车位不释放
+
+━━━ 步骤 8 · 14:10 链路恢复，原站未装运回执送达中心并幂等重放 ━━━
+  [OK]   中心接受 UNSHIPPED：释放 P1 凭据车位，BAT 回到 A 站可重排 — {'status': 'APPLIED', 'applied': True, 'receipt_id': 'RCP-BAT-UNSHIP-1', 'kind': 'UNSHIPPED', 'credential_id': 'TC-BAT-001-01', 'object_id': 'BAT-001', 'retained_station': 'ST-A', 'released_credential_shift': 'TR-SH-P1', 'seat_effect': 'CREDENTIAL_SEAT_RELEASED', 'object_status': 'PENDING'}
+  [OK]   同一回执重送只去重，不第二次释放车位
+
+━━━ 步骤 9 · 14:15 道路仍封闭；一次重新排程替换所有未签发预留，BAT 改走备选 ━━━
+  [OK]   重新排程同时纳入 BAT(优先级10) 与 PAPER(优先级5)，均选 A1→A2 — {"BAT-001": {"shift_ids": ["TR-SH-A1", "TR-SH-A2"], "leg_ids": ["LEG-BAT-001-V2-1-TR-SH-A1", "LEG-BAT-001-V2-2-TR-SH-A2"], "final_arrive_min": 1000, "final_arrive_hm": "16:40"}, "PAPER-001": {"shift_ids": ["TR-SH-A1", "TR-SH-A2"], "leg_ids": ["LEG-PAPER-001-V3-1-TR-SH-A1", "LEG-PAPER-001-V3-2-TR-SH-A2"], "final_arrive_min": 1000, "final_arrive_hm": "16:40"}}
+  [OK]   备选班次容量 2：BAT 与 PAPER 各一位，余位 0；主路线仍不可用
+
+━━━ 步骤 10 · 14:20 为 BAT 的备选第一段签发新凭据；15:40 抵达回执推进换乘 ━━━
+  [OK]   新凭据签给当前下一班 A1，且封路中的主班次不会被选择
+  [OK]   A1 抵达回执在到达分钟起登记并被中心接受，BAT 确认在 ST-B@15:40
+  [OK]   同分钟可接 A2 出发；第二张凭据签给当前交接站 ST-B 的 A2，B 站本地收存
+  [OK]   BAT 于 16:40 准时送达 ST-C（截止 17:00），抵达回执重送不重复交付
+  [OK]   PAPER 未签发的 A1/A2 预留超过出发分钟后整段失效并释放车位
+  [OK]   PAPER 16:40 重新排程到更晚可换乘 C1→C2，19:30 送达且不超 20:00 — {"PAPER-001": {"shift_ids": ["TR-SH-C1", "TR-SH-C2"], "leg_ids": ["LEG-PAPER-001-V4-1-TR-SH-C1", "LEG-PAPER-001-V4-2-TR-SH-C2"], "final_arrive_min": 1170, "final_arrive_hm": "19:30"}}
+  [OK]   终态无未结清凭据；BAT 在 A1/A2 的抵达车位永久计入（各 1），PAPER 新 C1/C2 预留各占 1 位
+
+========================================================================================================
+接力运输调度看板 · 模拟时钟 16:40（整数分钟）
+========================================================================================================
+【班次余位 / 当前可通行】
+班次            交接           出发-到达         路线/桩号                       车位        通行      
+TR-SH-P1      ST-A→ST-B    13:20-14:20   RT-SOUTH-01[1000,4000)      0/2 余2    不可通行    
+TR-SH-P2      ST-B→ST-C    14:20-15:20   RT-SOUTH-01[4000,7000)      0/2 余2    不可通行    
+TR-SH-A1      ST-A→ST-B    14:40-15:40   RT-BYPASS-RELAY-01[0,6000)  1/2 余1    可通行     
+    └ BAT-001      已抵达交接 TC-BAT-001-02
+TR-SH-A2      ST-B→ST-C    15:40-16:40   RT-BYPASS-RELAY-01[0,6000)  1/2 余1    可通行     
+    └ BAT-001      已抵达交接 TC-BAT-001-03
+TR-SH-C1      ST-A→ST-B    17:30-18:30   RT-BYPASS-RELAY-01[0,7000)  1/2 余1    可通行     
+    └ PAPER-001    已预留待签发 
+TR-SH-C2      ST-B→ST-C    18:30-19:30   RT-BYPASS-RELAY-01[0,7000)  1/2 余1    可通行     
+    └ PAPER-001    已预留待签发 
+--------------------------------------------------------------------------------------------------------
+【物件接力安排 / 等候项】（优先级降序、编号升序）
+BAT-001        P10  ST-A→ST-C  可交 13:00 / 截止 17:00  当前：ST-C@16:40  状态：已送达
+    └ #0 TR-SH-P1 ST-A→ST-B 13:20-14:20 [RT-SOUTH-01 1000,4000)] 确认未装运已释放 TC-BAT-001-01
+    └ #1 TR-SH-P2 ST-B→ST-C 14:20-15:20 [RT-SOUTH-01 4000,7000)] 接力失效 
+    └ #2 TR-SH-A1 ST-A→ST-B 14:40-15:40 [RT-BYPASS-RELAY-01 0,6000)] 已抵达交接 TC-BAT-001-02
+    └ #3 TR-SH-A2 ST-B→ST-C 15:40-16:40 [RT-BYPASS-RELAY-01 0,6000)] 已抵达交接 TC-BAT-001-03
+PAPER-001      P5   ST-A→ST-C  可交 13:00 / 截止 20:00  当前：ST-A@13:00  状态：已有接力安排
+    └ #0 TR-SH-P1 ST-A→ST-B 13:20-14:20 [RT-SOUTH-01 1000,4000)] 接力失效 
+    └ #1 TR-SH-P2 ST-B→ST-C 14:20-15:20 [RT-SOUTH-01 4000,7000)] 接力失效 
+    └ #2 TR-SH-A1 ST-A→ST-B 14:40-15:40 [RT-BYPASS-RELAY-01 0,6000)] 被新排程替换 
+    └ #3 TR-SH-A2 ST-B→ST-C 15:40-16:40 [RT-BYPASS-RELAY-01 0,6000)] 被新排程替换 
+    └ #4 TR-SH-A1 ST-A→ST-B 14:40-15:40 [RT-BYPASS-RELAY-01 0,6000)] 接力失效 
+    └ #5 TR-SH-A2 ST-B→ST-C 15:40-16:40 [RT-BYPASS-RELAY-01 0,6000)] 接力失效 
+    └ #6 TR-SH-C1 ST-A→ST-B 17:30-18:30 [RT-BYPASS-RELAY-01 0,7000)] 已预留待签发 
+    └ #7 TR-SH-C2 ST-B→ST-C 18:30-19:30 [RT-BYPASS-RELAY-01 0,7000)] 已预留待签发 
+--------------------------------------------------------------------------------------------------------
+【未结清交接凭据】（等待原站最终回执期间，物件不得另交、车位不得再分）
+  无
+========================================================================================================
+
 ========================================================================
-验收结论：58/58 项通过
+验收结论：93/93 项通过
   [OK]  今日限额 cap=10
   [OK]  A 本地独立库收到中心签名凭证 TKT-A=4
   [OK]  B 本地独立库收到中心签名凭证 TKT-B=4
@@ -249,4 +341,39 @@ $ python -m patrol_quota.replay rebuild --root /workspace/patrol-quota/run/demo
   [OK]  重启后可继续核对旧公告 N-1（冻结证据与封回记录都在）
   [OK]  重启后沿路线通行状态不变
   [OK]  重启后仍可按当前状态继续办理（待签发位置仍在）
+  [OK]  班次 TR-SH-P1 登记成功
+  [OK]  班次 TR-SH-P2 登记成功
+  [OK]  班次 TR-SH-A1 登记成功
+  [OK]  班次 TR-SH-A2 登记成功
+  [OK]  班次 TR-SH-C1 登记成功
+  [OK]  班次 TR-SH-C2 登记成功
+  [OK]  两个待送物件按优先级 10 的电池在前、优先级 5 的记录在后
+  [OK]  电池 BAT-001 纳入主接力 P1→P2，15:20 送达
+  [OK]  主班次 P1/P2 各被两件预留占满：used=2/capacity=2/free=0
+  [OK]  A 站收到验签凭据并落本地库；重复凭据投递只保留一份
+  [OK]  凭据只能签给当前下一班 P1；腿状态转为 CREDENTIALED
+  [OK]  复通封闭单提交成功（原工时/复通入口未被改动）
+  [OK]  全段判定使 P1[1000,4000) 与 P2[4000,7000) 均不可通行
+  [OK]  BAT 已签发的 P1 凭据保留为未结清；其未签发 P2 整段接力失效
+  [OK]  PAPER 尚未签发的 P1/P2 整条接力全部失效并释放预留
+  [OK]  封路后 P1 只剩 BAT 凭据车位 1 个，P2 无占用
+  [OK]  重启后仍能查到唯一未结清凭据 TC-BAT-001-01
+  [OK]  重启后失效腿状态仍在，PAPER 回到在站待排程
+  [OK]  PAPER 纳入备选接力 A1→A2（16:40 到达，早于其 20:00 截止）
+  [OK]  等待回执的 BAT 不参与排程，返回 WAITING_RECEIPT
+  [OK]  未结清期间不能为 BAT 的备选班次另签凭据/另行交出
+  [OK]  A 站本地生成唯一最终未装运回执；重复登记不新增回执
+  [OK]  断链期间回执投递被模拟器阻断，中心仍只见 ISSUED 凭据且无回执入账
+  [OK]  即使班次已过/时钟继续，未结清凭据仍可查询，车位不释放
+  [OK]  中心接受 UNSHIPPED：释放 P1 凭据车位，BAT 回到 A 站可重排
+  [OK]  同一回执重送只去重，不第二次释放车位
+  [OK]  重新排程同时纳入 BAT(优先级10) 与 PAPER(优先级5)，均选 A1→A2
+  [OK]  备选班次容量 2：BAT 与 PAPER 各一位，余位 0；主路线仍不可用
+  [OK]  新凭据签给当前下一班 A1，且封路中的主班次不会被选择
+  [OK]  A1 抵达回执在到达分钟起登记并被中心接受，BAT 确认在 ST-B@15:40
+  [OK]  同分钟可接 A2 出发；第二张凭据签给当前交接站 ST-B 的 A2，B 站本地收存
+  [OK]  BAT 于 16:40 准时送达 ST-C（截止 17:00），抵达回执重送不重复交付
+  [OK]  PAPER 未签发的 A1/A2 预留超过出发分钟后整段失效并释放车位
+  [OK]  PAPER 16:40 重新排程到更晚可换乘 C1→C2，19:30 送达且不超 20:00
+  [OK]  终态无未结清凭据；BAT 在 A1/A2 的抵达车位永久计入（各 1），PAPER 新 C1/C2 预留各占 1 位
 ========================================================================

@@ -101,6 +101,10 @@
     {
       "broken": [
         {
+          "end_m": 3000,
+          "start_m": 2000
+        },
+        {
           "end_m": 6000,
           "start_m": 3000
         }
@@ -108,7 +112,7 @@
       "currently_open": [
         [
           0,
-          3000
+          2000
         ],
         [
           6000,
@@ -245,10 +249,15 @@
       "start_m": 0
     },
     {
-      "broken": [],
+      "broken": [
+        {
+          "end_m": 5000,
+          "start_m": 3000
+        }
+      ],
       "currently_open": [
         [
-          3000,
+          5000,
           6000
         ]
       ],
@@ -383,6 +392,14 @@
         "submitted_ts": "12:01"
       },
       {
+        "closure_id": "CL-TR-RELAY-1",
+        "end": 5000,
+        "op_id": "TR-REOPEN-CL-RELAY",
+        "reason": "运输剧本：K2+000–K5+000 临时道路封闭",
+        "start": 2000,
+        "submitted_ts": "13:15"
+      },
+      {
         "closure_id": "CL-2",
         "end": 8000,
         "op_id": "REOPEN-CL2",
@@ -404,9 +421,28 @@
     "route_start": 0,
     "segments": [
       {
-        "end_m": 8000,
+        "end_m": 2000,
         "label": "已开放",
         "start_m": 0,
+        "state": "OPEN"
+      },
+      {
+        "end_m": 5000,
+        "label": "缺证",
+        "start_m": 2000,
+        "state": "MISSING_EVIDENCE",
+        "unmet_closures": [
+          {
+            "closure_id": "CL-TR-RELAY-1",
+            "end": 5000,
+            "start": 2000
+          }
+        ]
+      },
+      {
+        "end_m": 8000,
+        "label": "已开放",
+        "start_m": 5000,
         "state": "OPEN"
       },
       {
@@ -441,10 +477,10 @@
         "state": "UNCLOSED"
       }
     ],
-    "state_version": 20,
+    "state_version": 21,
     "summary": {
-      "MISSING_EVIDENCE": 500,
-      "OPEN": 8000,
+      "MISSING_EVIDENCE": 3500,
+      "OPEN": 5000,
       "PENDING_ISSUE": 500,
       "UNCLOSED": 3000
     }

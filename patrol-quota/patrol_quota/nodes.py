@@ -24,6 +24,7 @@ from .ledger import (
 from .network import Message
 from .reopen import ReopenError, ReopenService, error_from_dict
 from .store import NodeStore
+from .transport import TransportService
 
 # 复通入口的写操作类型：写入中心哈希链 journal，SQLite 只是物化视图。
 REOPEN_KINDS = {
@@ -154,6 +155,9 @@ class CenterNode(Node):
         # 与 SQLite 结果一致；读取端另有快照事务，不会看到半份公告。
         self.reopen_lock = threading.RLock()
         self.reopen = ReopenService(self.store)
+        # 接力运输 / 交接凭据服务与中心复通共用同一中心 SQLite 台账；
+        # 道路通行判定会读取复通路线的当前开放状态。
+        self.transport = TransportService(self.store, signing_key=self.key)
 
     # -- 中心复通入口 --------------------------------------------------
     def reopen_request(self, request: dict[str, Any], *,
@@ -168,6 +172,7 @@ class CenterNode(Node):
         if kind not in REOPEN_KINDS:
             raise ReopenError(f"未知复通请求类型 {kind}")
         request_id = request["request_id"]
+        auto_reconcile = False
         with self.reopen_lock, self.store.lock:
             existing = self.store.query_one(
                 "SELECT kind,payload,result FROM reopen_requests WHERE request_id=?",
@@ -196,9 +201,16 @@ class CenterNode(Node):
                 self.store.execute(
                     "UPDATE reopen_requests SET op_id=?, result=? WHERE request_id=?",
                     (op.op_id, json.dumps(result, ensure_ascii=False), request_id))
+                auto_reconcile = True
             if raise_on_reject and result.get("status") == "REJECTED":
                 raise error_from_dict(result["error"])
-            return result
+
+        # 不在持有中心 store 锁时调用运输服务，避免“复通锁→store 锁→运输锁”
+        # 与“运输锁→store 锁”形成锁序反转；运输对账本身幂等且串行化。
+        if auto_reconcile:
+            self.transport.reconcile_all_roads(
+                reason=f"REOPEN_{kind}", request_id=f"TR-AUTO-{request_id}")
+        return result
 
     def set_cap(self, day: str, cap: int, reason: str, ts: str) -> Op:
         op = self.commit(

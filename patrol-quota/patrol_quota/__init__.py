@@ -10,7 +10,10 @@
   nodes     CenterNode / StationNode（A、B、C 各自独立目录与库）
   scenario  完整演示剧本（A/B 离线各承诺 4、限额 10、归还 1 转 C、重放、并发恢复）
   replay    由操作文件重建库、重放归还响应、非幂等反例（11）
+  reopen    中心复通：分段维修、重叠封闭单、复核与公告
+  transport 接力运输排程、交接凭据、站点回执、封路失效与幂等
   query     按计划号 / 日期查清承诺情况的 CLI
+  transport_cli 接力运输调度看板与台账 CLI
   screenshot 终端风格“截图”PNG 渲染（Pillow 可选，缺失时回退 SVG）
   demo      入口：python -m patrol_quota.demo
 """

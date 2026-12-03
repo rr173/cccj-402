@@ -11,7 +11,19 @@ cd /workspace/patrol-quota
 bash run_demo.sh
 ```
 
-脚本会：运行完整剧本（32 项验收断言）与新增的“中心复通”剧本（26 项验收）→ 用操作文件重放归还响应 → 渲染截图 → 导出按计划号的台账文本、沿路线复通状态与公告快照 → 跑 37 个 unittest。
+脚本会：运行完整剧本（原工时剧本 32 项 + “中心复通”剧本 26 项 + “接力运输”剧本
+集成时 35 项，共 **93 项验收**）→ 用操作文件重放归还响应 → 渲染截图 →
+导出按计划号的台账文本、沿路线复通状态/公告快照与接力运输看板 →
+运行 **55 个 unittest**（15 个原有不变量 + 22 个复通用例 + 18 个运输用例）。
+
+也可以单独复跑运输例子：
+
+```bash
+cd /workspace/patrol-quota
+bash run_transport_demo.sh
+python3 -m patrol_quota.transport_cli board --root run/transport-demo
+python3 -m unittest tests.test_transport -v
+```
 
 也可以分步执行：
 
@@ -24,6 +36,7 @@ python3 -m patrol_quota.query plan JH-20261202-A003          # 按计划号查�
 python3 -m patrol_quota.query commitments --day 2026-12-02 --csv
 python3 -m patrol_quota.query route RT-SOUTH-01         # 沿路线复通状态
 python3 -m patrol_quota.query notice N-1                # 不可变公告快照
+python3 -m patrol_quota.transport_cli board --root run/demo  # 接力安排/凭据/余位
 python3 -m unittest discover -s tests -v
 ```
 
@@ -141,17 +154,24 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 |---|---|
 | `return_replay.png` | **归还响应重放截图**（终端风格，中英混排） |
 | `return_replay.txt` | 重放命令完整输出（12 项检查全过，含 11 反例） |
-| `transcript.txt` | 完整剧本终端记录（13 步 32 项 + 复通 11 步 26 项，共 58 项） |
+| `transcript.txt` | 完整剧本终端记录（原工时 32 项 + 复通 26 项 + 运输集成 35 项，共 93 项） |
+| `commitments_by_plan.csv/.json` | 5 份计划按人/路线/计划与实际工时/状态/回报/更正的台账 + 各时点快照 |
+| `commitments.txt` | 台账表文本 |
 | `reopen_route_status.txt` | 沿路线连续通行状态与缺证封闭单 |
 | `reopen_notice_N-1.txt` | 公告 N-1 冻结证据与 [3000,6000) 部分封回 |
 | `reopen_state.json` | 复通台账（维修版本/复核/公告/封回） |
-| `commitments_by_plan.csv/.json` | 5 份计划按人/路线/计划与实际工时/状态/回报/更正的台账 + 各时点快照 |
-| `commitments.txt` | 台账表文本 |
+| `transport_board.txt` | 接力运输看板：物件接力、等候凭据、各班次余位与通行状态 |
+| `transport_state.json` | 运输完整台账（班次/物件/腿/凭据/回执/事件） |
+| `transport_transcript.txt` | 独立运输剧本 36 项验收记录 |
+| `transport_network_capture.jsonl` | 运输凭据/回执断链、阻断、恢复与重复投递捕获 |
 | `plan_JH-20261202-A003.txt` / `-B001.txt` / `-C001.txt` | 三个关键计划的按号追溯 |
 | `network_capture.jsonl` | 网络模拟全量事件（断链/恢复/延迟/重复/投递/处理结果） |
 
 运行态产物在 `run/demo/`：四个节点库与日志、`network/messages/`、
+`transport-sim/`（运输断链模拟捕获）、`nodes/st-a/transport/` 与
+`nodes/st-b/transport/`（站点运输本地库和凭据/回执文件）、
 `reports/`、`rebuild/`（操作文件重建库）、`replay-build/`（重放实验库）。
+独立运输例子使用 `run/transport-demo/`。
 
 ## 测试
 
@@ -159,6 +179,11 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 半开区间边界、更正只封回部分路段、新版证据不可复用、整份签发拒绝与受阻明细、
 批次原子性、操作号幂等、重启/重建一致、并发签发与证据变更。可通过
 `python3 -m unittest tests.test_reopen -v` 单独运行。
+
+`tests/test_transport.py`（18 个用例）核验运输排程与凭据语义：最快接力与同分钟
+换乘、当前时钟边界、到达分钟/班次编号字典序、优先级与容量、联合重排、签发条件、
+站点离线回执时间、抵达/未装运幂等、封路失效但保留已签凭据、超时整段失效、
+重启持久化、12 并发只生效一次、显式断链重投、CLI 看板和 36 项可复跑剧本。
 
 `tests/test_invariants.py`（15 个用例，3.5 秒）在临时目录跑完整剧本后独立核验：
 32 项剧本验收、A/B 库独立性与 inode、所有快照不超限、A/B 各 4、
@@ -260,6 +285,100 @@ cat evidence/reopen_route_status.txt   # 沿路线状态与未满足封闭单
 cat evidence/reopen_notice_N-1.txt     # 公告 N-1 的冻结证据与 [3000,6000) 封回
 python3 -m patrol_quota.query notice N-1 --json
 ```
+
+## 接力运输服务（班次接力 · 交接凭据 · 断链回执）
+
+在工时记账与中心复通入口不变的前提下，新增 `patrol_quota/transport.py`：
+调度员登记巡护车班次和待送电池/纸质记录，系统按优先级与编号做整数分钟接力排程；
+中心对“物件 + 当前下一班次”签发 HMAC 交接凭据，站点可在断链时凭凭据登记
+最终抵达或未装运回执。入口为 `python3 -m patrol_quota.transport_cli`，
+可复跑剧本为 `patrol_quota/transport_scenario.py` / `run_transport_demo.sh`，
+18 个不变量在 `tests/test_transport.py`。
+
+### 登记口径与排程
+
+- 班次：`shift_id`、起讫交接站（必须不同）、`depart_min < arrive_min`、
+  `capacity`、已登记 `route_id` 与非空半开桩号区间 `[start_m,end_m)`。
+- 物件：`object_id` 唯一、起讫站、`available_min`、`deadline_min`、整数
+  `priority`（越大越优先）；一件在一个班次占一个车位，可在同分钟到站/发车处换乘。
+- 模拟时钟只向前推进；候选首班出发分钟必须 `>= max(当前分钟, 最后确认交接站的
+  可交运时间)`，后续衔接要求 `next.depart >= prev.arrive`，最终到达不得晚于截止。
+- 班次所走区间必须**全段当前可通行**：若路线已进入复通台账，直接读取
+  `route_status()`，只有 `OPEN/UNCLOSED` 覆盖整段才可用；否则检查运输服务自己的
+  `tr_road_blocks`。
+- 排程顺序为 `priority DESC, object_id ASC`。对每个前缀，求解器联合枚举所有可行
+  接力，并允许重排此前物件**尚未签发凭据**的预留；若新件无法在保住前面已纳入
+  物件的前提下准时到达，则跳过该件。同集方案按物件顺序依次比较
+  `(最终到达分钟, 班次编号序列)`，取字典序最小者。
+- 已抵达腿（`ARRIVED`）和已签发凭据腿（`CREDENTIALED`）是固定占用；一次重新
+  排程只替换参与排程物件的 `RESERVED` 预留。等待未结清回执的物件不参与排程。
+
+### 凭据与回执状态机
+
+```text
+排程腿 RESERVED
+  └─ 中心签发凭据（条件全满足）→ CREDENTIALED / 凭据 ISSUED
+       ├─ 站点 ARRIVED 回执（at_min >= 班次到达分钟）
+       │     → 中心按班次 arrive_min 登记交接；腿 ARRIVED，车位永久计入
+       │     → 到终点则物件 DELIVERED；否则从新确认站继续剩余段
+       └─ 站点 UNSHIPPED 回执（登记后该凭据终局）
+             → 中心释放该凭据车位；同物件其余未签发接力一并失效
+             → 物件回到原交出站，可重新排程
+```
+
+签发时强制：凭据号只对应本件当前最早的 `RESERVED` 腿；物件已确认在该腿
+交出站且已可交运；当前分钟不晚于班次出发；区间仍可通行。同一 `credential_id`
+或 `receipt_id` 重送返回原结果；12 线程并发签发/回执由中心锁、SQLite
+`BEGIN IMMEDIATE`、条件更新和主键幂等保证只生效一次。
+
+中心等待回执期间，`board.outstanding_credentials` 可查到未结清凭据；该物件不会
+进入排程、不能签给别的班次，凭据所在车位也不会被再分配，即使 A/B 站失联、班次
+已过出发或道路封闭。
+
+### 封路、超时与重启
+
+- 既有复通入口提交封闭/复核变更后调用 `TransportService.note_road_change(route_id)`；
+  运输服务重新计算该路线上班次的全段通行性。任何含受影响班次的物件：
+  - 若有未签发 `RESERVED` 腿，其整条未签发接力立即 `INVALIDATED` 并释放预留；
+  - 若受影响的是已签发凭据腿，凭据和 `CREDENTIALED` 腿保留，仍可回报真实结果，
+    不会因封路/失联被自动当作抵达。
+- 时钟推进或排程前清扫：`RESERVED.depart_min < now`（超过出发分钟仍未签发）时，
+  该物件整个未签发安排失效。
+- 复通本身不自动恢复旧安排；必须再次 `schedule` 才生成新预留。
+- 所有运输事实在中心 SQLite `tr_*` 表与站点独立 `transport.db` 中持久化；
+  重启 `CenterNode` 后看板、有效安排和未结清凭据仍可查询。
+
+### 可复跑例子（36 项验收）
+
+`bash run_transport_demo.sh` 使用独立根目录 `run/transport-demo` 和显式
+`NetworkSim`，时间从 13:00 整数分钟推进：
+
+| 时间 | 剧本事件 | 结果 |
+|---|---|---|
+| 13:00 | 登记主路线 `RT-SOUTH-01`、备选 `RT-BYPASS-RELAY-01` 与 P1/P2、A1/A2、C1/C2；登记电池 `BAT-001`(P10) 与纸质件 `PAPER-001`(P5) | 首次排程选最快主接力 P1→P2，15:20 到 C；两件占满 P1/P2 各 2 位 |
+| 13:10 | 为 BAT 的当前下一班 P1 签发 `TC-BAT-001-01`，经网络送达 A 站 | 站点验签落库；重复凭据投递为 `CREDENTIAL_DUPLICATE` |
+| 13:15 | 用既有复通入口提交 `CL-TR-RELAY-1[2000,5000)`，再通知运输服务 | P1/P2 均不可通行；BAT 的 P2 与 PAPER 主接力未签发腿全部失效；BAT 凭据仍未结清 |
+| 13:17 | 中心重启 | 唯一未结清凭据与失效安排仍可查 |
+| 13:20 | 重排剩余物件；显式尝试排 BAT/签备选凭据 | PAPER 改走 A1→A2；BAT 返回 `WAITING_RECEIPT`，另签被拒 |
+| 13:22–13:25 | A 站断链；站点凭原凭据登记 `UNSHIPPED`（`RCP-BAT-UNSHIP-1`） | 本地唯一最终回执；回执消息被模拟器阻断，中心仍显示 ISSUED |
+| 14:10 | 链路恢复，回执送达并重送一次 | 首次 `APPLIED` 并释放 P1 车位；重送 `DUPLICATE_RECEIPT`，不二次释放 |
+| 14:15 | 道路仍封闭，重新排程 | BAT 与 PAPER 均改走可换乘备选 A1(14:40→15:40)+A2(15:40→16:40) |
+| 15:40–16:40 | BAT 新凭据 `TC-BAT-001-02/03` 逐段签发；A/B 站分别登记抵达回执 | BAT 经 ST-B 同分钟换乘，16:40 送达 ST-C，早于 17:00 截止 |
+| 16:40 | PAPER 的 A1/A2 预留因一直未签发且超过出发分钟被清扫；重排 C1→C2 | PAPER 改到 17:30/18:30 出发、19:30 送达（截止 20:00）；终态无未结清凭据 |
+
+证据：
+
+```bash
+cat evidence/transport_transcript.txt       # 36 项运输剧本验收
+cat evidence/transport_board.txt            # 看板文本
+python3 -m patrol_quota.transport_cli state --root run/transport-demo --json
+cat evidence/transport_events.txt            # 登记/排程/签发/失效/回执事件
+cat evidence/transport_network_capture.jsonl
+```
+
+集成到一键演示时，`run_demo.sh` 在原 58 项验收后运行同一运输剧本的集成形态
+（35 项新增检查；独立运输脚本为 36 项），所以 `evidence/transcript.txt` 终态为
+**93/93**；全量 `python3 -m unittest discover -s tests` 为 **55 个测试**。
 
 ## 设计取舍
 

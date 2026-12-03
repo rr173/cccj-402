@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 from .config import DEFAULT_ROOT, EVIDENCE_DIR
+from .nodes import CenterNode
 from .reopen_scenario import run_reopen_scenario
+from .transport_scenario import run_transport_scenario
 from .replay import build_return_replay_lines
 from .report import Reporter
 from .scenario import run_full_scenario
@@ -36,6 +38,13 @@ def main(argv: list[str] | None = None) -> int:
         result = run_full_scenario(root, rep)
         # 紧接着在同一中心节点上运行“中心复通”剧本（不改动工时记账与离线流程）
         reopen_result = run_reopen_scenario(root, rep)
+        # 再在同一中心库上运行“接力运输/交接凭据/断链回执”剧本。
+        # 复通剧本结束时会关闭其临时中心连接；这里按既有目录重新打开一个
+        # 持久化中心节点，运输服务与复通数据仍在同一个 state.db 中。
+        transport_center = CenterNode(root / "nodes" / "center")
+        transport_result = run_transport_scenario(
+            root, rep, center=transport_center)
+        reopen_result.center = transport_result.center
         rep.summary()
         if not rep.checks or not all(c.ok for c in rep.checks):
             print("演示存在未通过验收项", file=sys.stderr)
@@ -57,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     _export_reopen_evidence(root, evidence, reopen_result)
+    _export_transport_evidence(root, evidence, transport_result)
 
     png_path = evidence / "return_replay.png"
     if not args.no_screenshot:
@@ -72,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"复通状态:     {evidence / 'reopen_route_status.txt'}")
     print(f"公告快照:     {evidence / 'reopen_notice_N-1.txt'}")
     print(f"复通台账:     {evidence / 'reopen_state.json'}")
+    print(f"运输看板:     {evidence / 'transport_board.txt'}")
+    print(f"运输台账:     {evidence / 'transport_state.json'}")
+    print(f"运输断链捕获: {evidence / 'transport_network_capture.jsonl'}")
     print(f"节点状态目录: {root / 'nodes'}")
     return 0
 
@@ -116,6 +129,28 @@ def _export_reopen_evidence(root: Path, evidence: Path, result) -> None:
     (evidence / "reopen_state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True),
         encoding="utf-8")
+
+
+def _export_transport_evidence(root: Path, evidence: Path, result) -> None:
+    """导出接力运输看板、完整台账与显式断链捕获。"""
+    from .transport import render_board
+
+    board = result.board
+    (evidence / "transport_board.txt").write_text(
+        render_board(board), encoding="utf-8")
+    (evidence / "transport_state.json").write_text(
+        json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True, default=str),
+        encoding="utf-8")
+    board_report = root / "reports" / "transport_board.txt"
+    state_report = root / "reports" / "transport_state.json"
+    board_report.parent.mkdir(parents=True, exist_ok=True)
+    board_report.write_text(render_board(board), encoding="utf-8")
+    state_report.write_text(
+        json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True, default=str),
+        encoding="utf-8")
+    capture = root / "transport-sim" / "network" / "capture.jsonl"
+    if capture.exists():
+        shutil.copyfile(capture, evidence / "transport_network_capture.jsonl")
 
 
 def _capture(fn) -> str:
