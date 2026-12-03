@@ -1,0 +1,15 @@
+   1 INTAKE         ref=PK-1       {"batch": "LOT-R7-2026", "note": "涉事批次原包", "object_id": "OBJ-BAT-1", "units": 10}
+   2 INTAKE         ref=PK-2       {"batch": "LOT-OK-2026", "note": "安全批次原包", "object_id": "OBJ-BAT-2", "units": 6}
+   3 INTAKE         ref=PK-3       {"batch": "LOT-R7-2026", "note": "涉事批次原包", "object_id": "OBJ-BAT-3", "units": 4}
+   4 REPACK         ref=RP-1       {"inputs": ["PK-1", "PK-2"], "note": "拆两包重新分装", "outputs": [{"package_id": "PK-4", "units": 8}, {"package_id": "PK-5", "units": 8}]}
+   5 REPACK         ref=RP-2       {"inputs": ["PK-3", "PK-4"], "note": "", "outputs": [{"package_id": "PK-6", "units": 10}, {"package_id": "PK-7", "units": 2}]}
+   6 LOAN           ref=LN-1       {"borrower": "王五", "note": "", "package_id": "PK-5"}
+   7 LOAN           ref=LN-2       {"borrower": "赵六", "note": "", "package_id": "PK-7"}
+   8 RECALL_ENABLE  ref=RC-1       {"batch": "LOT-R7-2026", "note": "厂家批次召回"}
+   9 REPACK         ref=RP-3       {"inputs": ["PK-6"], "note": "隔离包受控分装以继续核查", "outputs": [{"package_id": "PK-8", "units": 6}, {"package_id": "PK-9", "units": 4}]}
+  10 AUDIT          ref=AUD-1      {"note": "迟到核查：已拆开的 PK-4 曾确含 2 件涉事电池", "package_id": "PK-4", "units": 2}
+  11 RETURN         ref=LN-1       {"affected_max": 8, "custody": "QUARANTINED", "note": "王五交回 PK-5 原包", "package_id": "PK-5"}
+  12 AUDIT          ref=AUD-2      {"note": "迟到核查：PK-9 不含涉事电池", "package_id": "PK-9", "units": 0}
+  13 LOAN           ref=LN-3       {"borrower": "孙七", "note": "", "package_id": "PK-9"}
+  14 AUDIT          ref=AUD-3      {"note": "迟到核查：PK-7 不含涉事电池", "package_id": "PK-7", "units": 0}
+  15 RETURN         ref=LN-2       {"affected_max": 0, "custody": "LENDABLE", "note": "", "package_id": "PK-7"}

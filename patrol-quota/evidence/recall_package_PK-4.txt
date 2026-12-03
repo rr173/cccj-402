@@ -1,0 +1,49 @@
+{
+  "package_id": "PK-4",
+  "kind": "REPACK",
+  "batch": null,
+  "units": 8,
+  "status": "RETIRED",
+  "custody": "RETIRED",
+  "source_object_id": null,
+  "repack_id": "RP-1",
+  "creator_repack": {
+    "repack_id": "RP-1",
+    "station": "ST-C",
+    "note": "拆两包重新分装",
+    "created_request": "RC-RP-1",
+    "inputs": [
+      "PK-1",
+      "PK-2"
+    ],
+    "outputs": [
+      "PK-4",
+      "PK-5"
+    ]
+  },
+  "consumer_repack": {
+    "repack_id": "RP-2",
+    "station": "ST-C",
+    "note": "",
+    "created_request": "RC-RP-2",
+    "inputs": [
+      "PK-3",
+      "PK-4"
+    ],
+    "outputs": [
+      "PK-6",
+      "PK-7"
+    ]
+  },
+  "loans": [],
+  "audits": [
+    {
+      "audit_id": "AUD-1",
+      "station": "ST-C",
+      "package_id": "PK-4",
+      "units": 2,
+      "note": "迟到核查：已拆开的 PK-4 曾确含 2 件涉事电池",
+      "created_request": "RC-AUD-1"
+    }
+  ]
+}

@@ -11,10 +11,10 @@
 <text x="28" y="148" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#c4b5fd" xml:space="preserve">[capture] 幂等键 return_id=RET-A-001 units=1 依据计划 JH-20261202-A003（更正未出发）</text>
 <text x="28" y="174" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
 <text x="28" y="200" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 1) 操作文件哈希链校验 --</text>
-<text x="28" y="226" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] CENTER  链完整 — ops=28 tip=17319a23c2de…</text>
-<text x="28" y="252" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-A    链完整 — ops=13 tip=60ab8671342b…</text>
-<text x="28" y="278" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-B    链完整 — ops=4 tip=640df4e80198…</text>
-<text x="28" y="304" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-C    链完整 — ops=5 tip=a9e4b85f9f7e…</text>
+<text x="28" y="226" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] CENTER  链完整 — ops=28 tip=0894d4f6f18b…</text>
+<text x="28" y="252" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-A    链完整 — ops=13 tip=cb86ab2ca1bc…</text>
+<text x="28" y="278" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-B    链完整 — ops=4 tip=0f54e2736d94…</text>
+<text x="28" y="304" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] ST-C    链完整 — ops=5 tip=3a4faa5f35ae…</text>
 <text x="28" y="330" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#cdd9ea" xml:space="preserve"></text>
 <text x="28" y="356" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#93c5fd" xml:space="preserve">-- 2) 从操作文件重建本地库并核对共享额度 --</text>
 <text x="28" y="382" font-family="Noto Sans CJK SC, WenQuanYi Micro Hei, DejaVu Sans Mono, monospace" font-size="17" fill="#86efac" xml:space="preserve">  [OK] 重建中心台账与运行库快照一致</text>

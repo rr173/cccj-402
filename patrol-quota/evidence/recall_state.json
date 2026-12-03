@@ -1,0 +1,455 @@
+{
+  "station": "ST-C",
+  "recall": {
+    "recall_id": "RC-1",
+    "station": "ST-C",
+    "batch": "LOT-R7-2026",
+    "status": "ACTIVE",
+    "note": "厂家批次召回",
+    "created_request": "RC-RECALL-1"
+  },
+  "stock": [
+    {
+      "package_id": "PK-5",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 8,
+      "status": "IN_STOCK",
+      "custody": "QUARANTINED",
+      "source_object_id": null,
+      "repack_id": "RP-1",
+      "affected_min": 8,
+      "affected_max": 8
+    },
+    {
+      "package_id": "PK-7",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 2,
+      "status": "IN_STOCK",
+      "custody": "LENDABLE",
+      "source_object_id": null,
+      "repack_id": "RP-2",
+      "affected_min": 0,
+      "affected_max": 0
+    },
+    {
+      "package_id": "PK-8",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 6,
+      "status": "IN_STOCK",
+      "custody": "QUARANTINED",
+      "source_object_id": null,
+      "repack_id": "RP-3",
+      "affected_min": 6,
+      "affected_max": 6
+    },
+    {
+      "package_id": "PK-9",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 4,
+      "status": "ON_LOAN",
+      "custody": "ON_LOAN",
+      "source_object_id": null,
+      "repack_id": "RP-3",
+      "affected_min": 0,
+      "affected_max": 0
+    }
+  ],
+  "quarantined": [
+    "PK-5",
+    "PK-8"
+  ],
+  "pursuit_list": [],
+  "packages": [
+    {
+      "package_id": "PK-1",
+      "kind": "INTAKE",
+      "batch": "LOT-R7-2026",
+      "units": 10,
+      "status": "RETIRED",
+      "custody": "RETIRED",
+      "source_object_id": "OBJ-BAT-1",
+      "repack_id": null
+    },
+    {
+      "package_id": "PK-2",
+      "kind": "INTAKE",
+      "batch": "LOT-OK-2026",
+      "units": 6,
+      "status": "RETIRED",
+      "custody": "RETIRED",
+      "source_object_id": "OBJ-BAT-2",
+      "repack_id": null
+    },
+    {
+      "package_id": "PK-3",
+      "kind": "INTAKE",
+      "batch": "LOT-R7-2026",
+      "units": 4,
+      "status": "RETIRED",
+      "custody": "RETIRED",
+      "source_object_id": "OBJ-BAT-3",
+      "repack_id": null
+    },
+    {
+      "package_id": "PK-4",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 8,
+      "status": "RETIRED",
+      "custody": "RETIRED",
+      "source_object_id": null,
+      "repack_id": "RP-1"
+    },
+    {
+      "package_id": "PK-5",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 8,
+      "status": "IN_STOCK",
+      "custody": "QUARANTINED",
+      "source_object_id": null,
+      "repack_id": "RP-1",
+      "affected_min": 8,
+      "affected_max": 8
+    },
+    {
+      "package_id": "PK-6",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 10,
+      "status": "RETIRED",
+      "custody": "RETIRED",
+      "source_object_id": null,
+      "repack_id": "RP-2"
+    },
+    {
+      "package_id": "PK-7",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 2,
+      "status": "IN_STOCK",
+      "custody": "LENDABLE",
+      "source_object_id": null,
+      "repack_id": "RP-2",
+      "affected_min": 0,
+      "affected_max": 0
+    },
+    {
+      "package_id": "PK-8",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 6,
+      "status": "IN_STOCK",
+      "custody": "QUARANTINED",
+      "source_object_id": null,
+      "repack_id": "RP-3",
+      "affected_min": 6,
+      "affected_max": 6
+    },
+    {
+      "package_id": "PK-9",
+      "kind": "REPACK",
+      "batch": null,
+      "units": 4,
+      "status": "ON_LOAN",
+      "custody": "ON_LOAN",
+      "source_object_id": null,
+      "repack_id": "RP-3",
+      "affected_min": 0,
+      "affected_max": 0
+    }
+  ],
+  "loans": [
+    {
+      "loan_id": "LN-1",
+      "station": "ST-C",
+      "package_id": "PK-5",
+      "borrower": "王五",
+      "status": "RETURNED",
+      "loan_request": "RC-LN-1",
+      "return_request": "RC-RET-LN-1"
+    },
+    {
+      "loan_id": "LN-2",
+      "station": "ST-C",
+      "package_id": "PK-7",
+      "borrower": "赵六",
+      "status": "RETURNED",
+      "loan_request": "RC-LN-2",
+      "return_request": "RC-RET-LN-2"
+    },
+    {
+      "loan_id": "LN-3",
+      "station": "ST-C",
+      "package_id": "PK-9",
+      "borrower": "孙七",
+      "status": "OPEN",
+      "loan_request": "RC-LN-3",
+      "return_request": null
+    }
+  ],
+  "audits": [
+    {
+      "audit_id": "AUD-1",
+      "station": "ST-C",
+      "package_id": "PK-4",
+      "units": 2,
+      "note": "迟到核查：已拆开的 PK-4 曾确含 2 件涉事电池",
+      "created_request": "RC-AUD-1"
+    },
+    {
+      "audit_id": "AUD-2",
+      "station": "ST-C",
+      "package_id": "PK-9",
+      "units": 0,
+      "note": "迟到核查：PK-9 不含涉事电池",
+      "created_request": "RC-AUD-2"
+    },
+    {
+      "audit_id": "AUD-3",
+      "station": "ST-C",
+      "package_id": "PK-7",
+      "units": 0,
+      "note": "迟到核查：PK-7 不含涉事电池",
+      "created_request": "RC-AUD-3"
+    }
+  ],
+  "repacks": [
+    {
+      "repack_id": "RP-1",
+      "station": "ST-C",
+      "note": "拆两包重新分装",
+      "created_request": "RC-RP-1",
+      "inputs": [
+        "PK-1",
+        "PK-2"
+      ],
+      "outputs": [
+        "PK-4",
+        "PK-5"
+      ]
+    },
+    {
+      "repack_id": "RP-2",
+      "station": "ST-C",
+      "note": "",
+      "created_request": "RC-RP-2",
+      "inputs": [
+        "PK-3",
+        "PK-4"
+      ],
+      "outputs": [
+        "PK-6",
+        "PK-7"
+      ]
+    },
+    {
+      "repack_id": "RP-3",
+      "station": "ST-C",
+      "note": "隔离包受控分装以继续核查",
+      "created_request": "RC-RP-3",
+      "inputs": [
+        "PK-6"
+      ],
+      "outputs": [
+        "PK-8",
+        "PK-9"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "kind": "INTAKE",
+      "ref": "PK-1",
+      "detail": {
+        "batch": "LOT-R7-2026",
+        "note": "涉事批次原包",
+        "object_id": "OBJ-BAT-1",
+        "units": 10
+      }
+    },
+    {
+      "id": 2,
+      "kind": "INTAKE",
+      "ref": "PK-2",
+      "detail": {
+        "batch": "LOT-OK-2026",
+        "note": "安全批次原包",
+        "object_id": "OBJ-BAT-2",
+        "units": 6
+      }
+    },
+    {
+      "id": 3,
+      "kind": "INTAKE",
+      "ref": "PK-3",
+      "detail": {
+        "batch": "LOT-R7-2026",
+        "note": "涉事批次原包",
+        "object_id": "OBJ-BAT-3",
+        "units": 4
+      }
+    },
+    {
+      "id": 4,
+      "kind": "REPACK",
+      "ref": "RP-1",
+      "detail": {
+        "inputs": [
+          "PK-1",
+          "PK-2"
+        ],
+        "note": "拆两包重新分装",
+        "outputs": [
+          {
+            "package_id": "PK-4",
+            "units": 8
+          },
+          {
+            "package_id": "PK-5",
+            "units": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "kind": "REPACK",
+      "ref": "RP-2",
+      "detail": {
+        "inputs": [
+          "PK-3",
+          "PK-4"
+        ],
+        "note": "",
+        "outputs": [
+          {
+            "package_id": "PK-6",
+            "units": 10
+          },
+          {
+            "package_id": "PK-7",
+            "units": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "kind": "LOAN",
+      "ref": "LN-1",
+      "detail": {
+        "borrower": "王五",
+        "note": "",
+        "package_id": "PK-5"
+      }
+    },
+    {
+      "id": 7,
+      "kind": "LOAN",
+      "ref": "LN-2",
+      "detail": {
+        "borrower": "赵六",
+        "note": "",
+        "package_id": "PK-7"
+      }
+    },
+    {
+      "id": 8,
+      "kind": "RECALL_ENABLE",
+      "ref": "RC-1",
+      "detail": {
+        "batch": "LOT-R7-2026",
+        "note": "厂家批次召回"
+      }
+    },
+    {
+      "id": 9,
+      "kind": "REPACK",
+      "ref": "RP-3",
+      "detail": {
+        "inputs": [
+          "PK-6"
+        ],
+        "note": "隔离包受控分装以继续核查",
+        "outputs": [
+          {
+            "package_id": "PK-8",
+            "units": 6
+          },
+          {
+            "package_id": "PK-9",
+            "units": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "kind": "AUDIT",
+      "ref": "AUD-1",
+      "detail": {
+        "note": "迟到核查：已拆开的 PK-4 曾确含 2 件涉事电池",
+        "package_id": "PK-4",
+        "units": 2
+      }
+    },
+    {
+      "id": 11,
+      "kind": "RETURN",
+      "ref": "LN-1",
+      "detail": {
+        "affected_max": 8,
+        "custody": "QUARANTINED",
+        "note": "王五交回 PK-5 原包",
+        "package_id": "PK-5"
+      }
+    },
+    {
+      "id": 12,
+      "kind": "AUDIT",
+      "ref": "AUD-2",
+      "detail": {
+        "note": "迟到核查：PK-9 不含涉事电池",
+        "package_id": "PK-9",
+        "units": 0
+      }
+    },
+    {
+      "id": 13,
+      "kind": "LOAN",
+      "ref": "LN-3",
+      "detail": {
+        "borrower": "孙七",
+        "note": "",
+        "package_id": "PK-9"
+      }
+    },
+    {
+      "id": 14,
+      "kind": "AUDIT",
+      "ref": "AUD-3",
+      "detail": {
+        "note": "迟到核查：PK-7 不含涉事电池",
+        "package_id": "PK-7",
+        "units": 0
+      }
+    },
+    {
+      "id": 15,
+      "kind": "RETURN",
+      "ref": "LN-2",
+      "detail": {
+        "affected_max": 0,
+        "custody": "LENDABLE",
+        "note": "",
+        "package_id": "PK-7"
+      }
+    }
+  ]
+}

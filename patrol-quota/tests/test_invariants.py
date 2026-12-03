@@ -64,9 +64,9 @@ class FullScenarioTests(unittest.TestCase):
                            if sub != "paper" else (self.root / "nodes" / "st-a" / sub).is_dir())
             self.assertTrue((self.root / "nodes" / "st-b" / sub).exists()
                            if sub != "paper" else (self.root / "nodes" / "st-b" / sub).is_dir())
-        # 目录树互不重叠
-        self.assertNotIn("st-a", str(b_db))
-        self.assertNotIn("st-b", str(a_db))
+        # 目录树互不重叠（按路径组件判断，避免临时目录名恰好含 "st-a" 子串）
+        self.assertNotIn(self.root / "nodes" / "st-a", b_db.parents)
+        self.assertNotIn(self.root / "nodes" / "st-b", a_db.parents)
 
     def test_03_quota_never_exceeds_cap_at_any_snapshot(self) -> None:
         for snap in self.result.snapshots:

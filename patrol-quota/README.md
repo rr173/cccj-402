@@ -14,7 +14,8 @@ bash run_demo.sh
 脚本会：运行完整剧本（原工时剧本 32 项 + “中心复通”剧本 26 项 + “接力运输”剧本
 集成时 35 项，共 **93 项验收**）→ 用操作文件重放归还响应 → 渲染截图 →
 导出按计划号的台账文本、沿路线复通状态/公告快照与接力运输看板 →
-运行 **55 个 unittest**（15 个原有不变量 + 22 个复通用例 + 18 个运输用例）。
+运行 **79 个 unittest**（15 个原有不变量 + 22 个复通用例 + 18 个运输用例 +
+24 个电池召回用例）。
 
 也可以单独复跑运输例子：
 
@@ -23,6 +24,15 @@ cd /workspace/patrol-quota
 bash run_transport_demo.sh
 python3 -m patrol_quota.transport_cli board --root run/transport-demo
 python3 -m unittest tests.test_transport -v
+```
+
+也可以单独复跑电池批次召回例子（37 项验收 + 全部 79 个测试）：
+
+```bash
+cd /workspace/patrol-quota
+bash run_recall_demo.sh
+python3 -m patrol_quota.recall_cli board --root run/recall-demo
+python3 -m unittest tests.test_recall -v
 ```
 
 也可以分步执行：
@@ -164,6 +174,11 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 | `transport_state.json` | 运输完整台账（班次/物件/腿/凭据/回执/事件） |
 | `transport_transcript.txt` | 独立运输剧本 36 项验收记录 |
 | `transport_network_capture.jsonl` | 运输凭据/回执断链、阻断、恢复与重复投递捕获 |
+| `recall_transcript.txt` | 电池召回剧本 37 项验收记录 |
+| `recall_board.txt` | 站点库房看板：现存封包涉事件数上下限、隔离与追回清单 |
+| `recall_state.json` | 库房完整台账（封包/分装/领用单/核查单/事件） |
+| `recall_events.txt` | 库房事件时间线 |
+| `recall_package_PK-4.txt` | 已拆分封包 PK-4 的追溯与核查记录 |
 | `plan_JH-20261202-A003.txt` / `-B001.txt` / `-C001.txt` | 三个关键计划的按号追溯 |
 | `network_capture.jsonl` | 网络模拟全量事件（断链/恢复/延迟/重复/投递/处理结果） |
 
@@ -190,6 +205,13 @@ python3 -m patrol_quota.query plan JH-20261202-A003
 归还转拨链、重放幂等与 11 反例、B 原凭证有效、12 并发仅一份份额、
 延迟回报在重启后保留、哈希链与重建等价、次日上限隔离与跨日改挂拒绝、
 计划号链路、纸质简报、网络捕获时间线、CLI 输出。
+
+`tests/test_recall.py`（24 个用例）核验电池召回语义：入库送达校验与唯一性、
+分装守恒与旧编号追溯、借出期间禁止分装、领用/归还不重复形成库存、启用召回的
+整数上下限（含与暴力枚举对照的随机图测试）、隔离禁止领用但允许受控分装、
+追回清单内容、矛盾核查单整张拒收且零写入、证据解除隔离/移出追回清单、
+重启持久化与跨重启幂等、并发领用/归还/分装/核查恰好生效一次、真实运输台账
+集成与 37 项可复跑剧本。
 
 ## 中心复通入口（分段维修 · 重叠封闭单 · 公告签发）
 
@@ -378,7 +400,77 @@ cat evidence/transport_network_capture.jsonl
 
 集成到一键演示时，`run_demo.sh` 在原 58 项验收后运行同一运输剧本的集成形态
 （35 项新增检查；独立运输脚本为 36 项），所以 `evidence/transcript.txt` 终态为
-**93/93**；全量 `python3 -m unittest discover -s tests` 为 **55 个测试**。
+**93/93**；全量 `python3 -m unittest discover -s tests` 为 **79 个测试**。
+
+## 电池批次召回（原包入库 · 分装 · 核查单 · 追回清单）
+
+在既有巡护系统上为每个目的站增加一处库房后端服务（`patrol_quota/recall.py`，
+站点自己的 SQLite 本地库，可本地调用）：厂家发来批次召回时，库房继续发放能确认
+安全的封包、隔离库内可疑包、并列出需要停用归还的在外封包。
+
+### 业务口径
+
+- **原包入库**：运输物件经中心确认送达（运输台账 `DELIVERED` 且送达站为本库房）
+  后，目的站凭物件号登记一次原包：从未使用过的封包编号、厂家批次、正整数件数；
+  同一物件只能入库一次。
+- **分装**：把一组在库封包全部取出，分装成一个或多个新封包；新包编号从未使用、
+  件数为正整数、**总件数守恒**；旧包退出流转（`RETIRED`），原编号仍可用于追溯
+  和核查。一次分装只知道投了哪些包、各产出包有几件，**无法逐件辨认流向**。
+  借出中的封包不能分装。
+- **领用/归还**：同一封包编号与内容整体借出/归还；借出登记领用人与领用单号，
+  归还须引用仍未结清的领用单；重复归还不能形成两份库存。
+- **召回**：每个库房同一时刻办理一个指定批次的召回。按原包入库、分装与已采纳
+  核查单，给出每个现存封包中涉事电池的**最少与最多件数**——即所有事实能同时
+  成立时可达到的整数极值。
+- **核查单**：独立编号，可报告某个指定封包（含早已拆开的）曾确含涉事批次多少
+  件；与已有记录合起来无法成立时**整张拒收**，任何封包、领用单和隔离状态都不
+  受影响（事务整体回滚）。
+- **隔离/追回**：涉事件数上限大于零的在库封包立即禁止领用（仍允许在库内受控
+  分装以继续核查）；仍在外的可疑包进**追回清单**（封包/领用单/领用人）；收到
+  原包归还后按当前判定进入在库隔离或可领用状态；后续证据排除嫌疑时按实际保管
+  状态解除隔离或移出追回清单，原领用/归还记录照常留存。
+
+### 上下限怎么算（整数流网络 + 最小费用流）
+
+把涉事批次电池的流向建成整数流网络：原包按厂家批次注入确定件数（涉事批次 =
+全部件数，否则 0）；分装节点流量守恒（投入包合计涉事件数 = 产出包合计，产出
+内部任意分配）；现存封包是汇。核查单把对应封包的入边固定为报告值。约束全是
+0/±1 守恒方程 + 整数容量，因此**整数极值 = 最小费用流极值**，对每个现存封包
+各跑两次（费用 ±1）即得精确上下限；无可行流即“事实合起来无法成立”。
+`tests.test_recall` 用暴力枚举在随机小图上逐一对照求解器结果。
+
+### 幂等、串行化与持久化
+
+- 所有写操作带操作号（`request_id`）：原样重送返回原结果、改内容拒绝；
+- 单锁 + 事务串行生效：召回、核查和实物流转同时办理时，结果等价于某个完整的
+  先后顺序（并发测试：并发领用/归还/分装/矛盾核查单均恰好生效一次）；
+- 成功写入落 SQLite（`synchronous=FULL`），重启后可查，幂等表同样持久。
+
+### 可复跑例子（37 项验收）
+
+`bash run_recall_demo.sh` 在同一中心节点上依次使用四个入口：运输入口把三个电池
+物件送达 ST-C → ST-C 库房原包入库 PK-1(LOT-R7,10)/PK-2(LOT-OK,6)/PK-3(LOT-R7,4)
+→ 两次分装（PK-1+PK-2→PK-4/PK-5，PK-4+PK-3→PK-6/PK-7）→ 召回前借出 PK-5、PK-7
+→ 启用 LOT-R7 召回（PK-5∈[2,8]、PK-6∈[4,10]、PK-7∈[0,2]，PK-6 隔离、PK-5/PK-7
+进追回清单）→ 隔离包受控分装出 PK-8/PK-9 → **迟到的核查单** AUD-1（已拆开的
+PK-4 确含 2 件）把 PK-5 锁定为 8 件、AUD-2（PK-9 确含 0 件）解除 PK-9 隔离使其
+可领用、AUD-3（PK-7 确含 0 件）把 PK-7 移出追回清单 → 矛盾核查单 AUD-X 整张
+拒收 → 归还按当前判定分别进入隔离/可领用 → 操作号幂等与重启持久化 → 原运输、
+复通、工时入口在同一中心上继续可用。
+
+```bash
+bash run_recall_demo.sh                                  # 37 项验收 + 79 个测试
+python3 -m patrol_quota.recall_cli board --root run/recall-demo    # 库房看板
+python3 -m patrol_quota.recall_cli recall --root run/recall-demo   # 召回台账/追回清单
+python3 -m patrol_quota.recall_cli package PK-4 --root run/recall-demo  # 单包追溯
+python3 -m unittest tests.test_recall -v
+```
+
+证据：[`evidence/recall_transcript.txt`](evidence/recall_transcript.txt)、
+[`evidence/recall_board.txt`](evidence/recall_board.txt)、
+[`evidence/recall_state.json`](evidence/recall_state.json)、
+[`evidence/recall_events.txt`](evidence/recall_events.txt)、
+[`evidence/recall_package_PK-4.txt`](evidence/recall_package_PK-4.txt)。
 
 ## 设计取舍
 

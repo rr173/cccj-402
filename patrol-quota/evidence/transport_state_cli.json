@@ -391,7 +391,7 @@
       "issued_min": 790,
       "request_id": "TR-CRED-BAT-OLD",
       "status": "UNSHIPPED",
-      "sig": "f488ca3d789639593c4653993ea3c6a2c2d797a42e4658ebfe45459b1d62337a",
+      "sig": "636e5b9d03c515eea0d28a0a89fc5835ffe221659e7b3d9fe61449a39259db27",
       "receipt_id": "RCP-BAT-UNSHIP-1",
       "receipt_kind": "UNSHIPPED",
       "receipt_recorded_min": 805,
@@ -417,7 +417,7 @@
       "issued_min": 860,
       "request_id": "TR-CRED-BAT-A1",
       "status": "ARRIVED",
-      "sig": "598d22d9428d1c6ebe8d07efe338181c66c34c8f162830b111f51bc4cdcae446",
+      "sig": "4363b7a0c999084347f58559cb2e4b513d8687624f3054ca85e94b805ebaa0ce",
       "receipt_id": "RCP-BAT-ARRIVE-A1-1",
       "receipt_kind": "ARRIVED",
       "receipt_recorded_min": 940,
@@ -443,7 +443,7 @@
       "issued_min": 940,
       "request_id": "TR-CRED-BAT-A2",
       "status": "ARRIVED",
-      "sig": "543f9bfd790704230a84a0446fef2dad2af0606fc750d72eeb396a883856b0bf",
+      "sig": "08ec9e0170ce0c3ead3f925eba433f9f5d4e200fb6d2ab4e7ea7855a0b15f873",
       "receipt_id": "RCP-BAT-ARRIVE-A2-1",
       "receipt_kind": "ARRIVED",
       "receipt_recorded_min": 1000,
@@ -779,7 +779,7 @@
         "request_id": "TR-CRED-BAT-OLD",
         "route_id": "RT-SOUTH-01",
         "shift_id": "TR-SH-P1",
-        "sig": "f488ca3d789639593c4653993ea3c6a2c2d797a42e4658ebfe45459b1d62337a",
+        "sig": "636e5b9d03c515eea0d28a0a89fc5835ffe221659e7b3d9fe61449a39259db27",
         "start_m": 1000,
         "to_station": "ST-B"
       }
@@ -1253,7 +1253,7 @@
         "request_id": "TR-CRED-BAT-A1",
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A1",
-        "sig": "598d22d9428d1c6ebe8d07efe338181c66c34c8f162830b111f51bc4cdcae446",
+        "sig": "4363b7a0c999084347f58559cb2e4b513d8687624f3054ca85e94b805ebaa0ce",
         "start_m": 0,
         "to_station": "ST-B"
       }
@@ -1338,7 +1338,7 @@
         "request_id": "TR-CRED-BAT-A2",
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A2",
-        "sig": "543f9bfd790704230a84a0446fef2dad2af0606fc750d72eeb396a883856b0bf",
+        "sig": "08ec9e0170ce0c3ead3f925eba433f9f5d4e200fb6d2ab4e7ea7855a0b15f873",
         "start_m": 0,
         "to_station": "ST-C"
       }

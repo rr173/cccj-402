@@ -13,14 +13,21 @@ cd /workspace/patrol-quota && bash run_demo.sh
 
 脚本会运行完整剧本（原 32 项验收、26 项“中心复通”验收、35 项“接力运输”集成验收，
 共 **93 项**）→ 重放归还响应并生成截图、导出按计划号的承诺台账与沿路线的复通状态/
-公告快照、导出接力运输看板/台账/断链捕获，运行 **55 个测试**
-（15 个原有不变量 + 22 个复通用例 + 18 个运输用例）。
+公告快照、导出接力运输看板/台账/断链捕获，运行 **79 个测试**
+（15 个原有不变量 + 22 个复通用例 + 18 个运输用例 + 24 个电池召回用例）。
 
 也可只复跑新增的接力运输例子（36 项运输验收 + 18 个运输测试）：
 
 ```bash
 bash /workspace/patrol-quota/run_transport_demo.sh
 python3 -m patrol_quota.transport_cli board --root /workspace/patrol-quota/run/transport-demo
+```
+
+电池批次召回例子（37 项召回验收 + 全部 79 个测试，含原工时/复通/运输回归）：
+
+```bash
+bash /workspace/run_recall_demo.sh
+python3 -m patrol_quota.recall_cli board --root /workspace/patrol-quota/run/recall-demo
 ```
 
 ## 题面关键结果
@@ -98,6 +105,38 @@ python3 -m unittest tests.test_transport -v
 
 详见 [`patrol-quota/README.md`](patrol-quota/README.md#接力运输服务班次接力--交接凭据--断链回执)。
 
+## 电池批次召回（新增）
+
+在同一巡护系统增加站点库房召回后端（`patrol_quota/recall.py`）：运输物件经中心
+确认送达后，目的站凭物件号登记一次原包入库（封包编号、厂家批次、正整数件数）；
+库房可把一组在库封包分装成一个或多个新封包（编号从未使用、总件数守恒、旧编号
+留痕追溯）；领用/归还保持同一封包编号与内容，归还引用未结清领用单，重复归还
+不形成两份库存。
+
+- 启用批次召回后，按原包入库、分装与已采纳核查单，用整数流网络 + 最小费用流
+  给出每个现存封包涉事电池的**最少/最多件数**（所有事实同时成立时的整数极值）。
+- 核查单有独立编号，可报告任意封包（含已拆开的）曾确含涉事批次多少件；与已有
+  记录合起来无法成立时整张拒收，任何封包、领用单和隔离状态都不受影响。
+- 上限大于零的在库封包立即禁止领用（可在库内受控分装继续核查）；在外可疑包进
+  追回清单（封包/领用单/领用人）；归还后按当前判定进入隔离或可领用；后续证据
+  排除嫌疑时按实际保管状态解除隔离或移出追回清单。
+- 操作号原样重送返回原结果、改内容拒绝；成功写入重启后可查；召回、核查与实物
+  流转并发办理等价于某个完整的先后顺序。
+
+可复跑剧本演示：三个电池物件送达 ST-C → 原包入库 → 两次分装 → 召回前借出两包
+→ 启用召回（PK-5∈[2,8]、PK-6∈[4,10]、PK-7∈[0,2]）→ 隔离包受控分装 → 迟到的
+核查单 AUD-1/2/3 依次锁定 PK-5、解除 PK-9 隔离、把 PK-7 移出追回清单 → 矛盾
+核查单整张拒收 → 幂等与重启 → 原运输/复通/工时入口在同一中心继续可用。
+
+```bash
+cd /workspace/patrol-quota
+bash run_recall_demo.sh                          # 37 项召回验收 + 79 个测试
+python3 -m patrol_quota.recall_cli board --root run/recall-demo
+python3 -m unittest tests.test_recall -v
+```
+
+详见 [`patrol-quota/README.md`](patrol-quota/README.md#电池批次召回原包入库--分装--核查单--追回清单)。
+
 ## 主要交付物
 
 | 路径 | 说明 |
@@ -106,10 +145,15 @@ python3 -m unittest tests.test_transport -v
 | `patrol-quota/tests/test_invariants.py` | 15 个端到端不变量测试 |
 | `patrol-quota/tests/test_reopen.py` | 22 个中心复通不变量测试（重叠封闭、版本、批次、并发、重启） |
 | `patrol-quota/tests/test_transport.py` | 18 个接力运输/凭据/回执/封路/并发/重启测试 |
+| `patrol-quota/tests/test_recall.py` | 24 个召回/分装/核查单/追回清单/并发/重启测试（含暴力枚举对照） |
 | `patrol-quota/patrol_quota/reopen.py` | 中心复通领域：区间/证据/公告/幂等/快照 |
 | `patrol-quota/patrol_quota/reopen_scenario.py` | 可复跑复通剧本（部分封回与重新签发） |
 | `patrol-quota/patrol_quota/transport.py` | 接力排程、交接凭据、站点回执、道路失效与持久化 |
 | `patrol-quota/patrol_quota/transport_scenario.py` | 可复跑运输剧本（备选换乘、断链、原站回执等待改派） |
+| `patrol-quota/patrol_quota/recall.py` | 站点库房召回：入库/分装/领用/归还/核查单/上下限求解/追回清单 |
+| `patrol-quota/patrol_quota/recall_scenario.py` | 可复跑召回剧本（迟到核查单改变追回清单与领用判定） |
+| `patrol-quota/patrol_quota/recall_cli.py` | 库房看板/召回台账/单包追溯 CLI |
+| `patrol-quota/run_recall_demo.sh` | 一键复跑召回例子、导出证据并运行全部测试 |
 | `patrol-quota/run_transport_demo.sh` | 一键复跑运输例子、导出证据并运行运输测试 |
 | `patrol-quota/evidence/reopen_route_status.txt` | 沿路线连续通行状态（开放/缺证/待签发） |
 | `patrol-quota/evidence/reopen_notice_N-1.txt` | 公告 N-1 冻结证据与 [3000,6000) 封回 |
@@ -118,6 +162,11 @@ python3 -m unittest tests.test_transport -v
 | `patrol-quota/evidence/transport_state.json` | 运输完整台账（班次/物件/腿/凭据/回执/事件） |
 | `patrol-quota/evidence/transport_transcript.txt` | 运输剧本 36 项验收记录 |
 | `patrol-quota/evidence/transport_network_capture.jsonl` | 运输断链/阻断/恢复/重复投递捕获 |
+| `patrol-quota/evidence/recall_transcript.txt` | 召回剧本 37 项验收记录 |
+| `patrol-quota/evidence/recall_board.txt` | 库房看板（上下限/隔离/追回清单） |
+| `patrol-quota/evidence/recall_state.json` | 库房完整台账（封包/分装/领用/核查/事件） |
+| `patrol-quota/evidence/recall_events.txt` | 库房事件时间线 |
+| `patrol-quota/evidence/recall_package_PK-4.txt` | 已拆分封包 PK-4 的追溯与核查 |
 | `patrol-quota/evidence/return_replay.png` | 归还响应重放截图 |
 | `patrol-quota/evidence/return_replay.txt` | 重放输出（含 11 反例） |
 | `patrol-quota/evidence/transcript.txt` | 完整演示记录（93 项 OK，含复通与运输剧本） |

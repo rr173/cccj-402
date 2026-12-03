@@ -1,520 +1,117 @@
 {
-  "clock_min": 1000,
   "clock_hm": "16:40",
-  "shifts": [
-    {
-      "shift_id": "TR-SH-P1",
-      "origin_station": "ST-A",
-      "destination_station": "ST-B",
-      "depart_min": 800,
-      "arrive_min": 860,
-      "capacity": 2,
-      "route_id": "RT-SOUTH-01",
-      "start_m": 1000,
-      "end_m": 4000,
-      "registered_min": 0,
-      "request_id": "TR-SH-P1",
-      "depart_hm": "13:20",
-      "arrive_hm": "14:20",
-      "used_seats": 0,
-      "free_seats": 2,
-      "passable_now": false,
-      "occupants": []
-    },
-    {
-      "shift_id": "TR-SH-P2",
-      "origin_station": "ST-B",
-      "destination_station": "ST-C",
-      "depart_min": 860,
-      "arrive_min": 920,
-      "capacity": 2,
-      "route_id": "RT-SOUTH-01",
-      "start_m": 4000,
-      "end_m": 7000,
-      "registered_min": 0,
-      "request_id": "TR-SH-P2",
-      "depart_hm": "14:20",
-      "arrive_hm": "15:20",
-      "used_seats": 0,
-      "free_seats": 2,
-      "passable_now": false,
-      "occupants": []
-    },
-    {
-      "shift_id": "TR-SH-A1",
-      "origin_station": "ST-A",
-      "destination_station": "ST-B",
-      "depart_min": 880,
-      "arrive_min": 940,
-      "capacity": 2,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 6000,
-      "registered_min": 0,
-      "request_id": "TR-SH-A1",
-      "depart_hm": "14:40",
-      "arrive_hm": "15:40",
-      "used_seats": 1,
-      "free_seats": 1,
-      "passable_now": true,
-      "occupants": [
-        {
-          "object_id": "BAT-001",
-          "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
-          "status": "ARRIVED",
-          "status_cn": "已抵达交接",
-          "credential_id": "TC-BAT-001-02"
-        }
-      ]
-    },
-    {
-      "shift_id": "TR-SH-A2",
-      "origin_station": "ST-B",
-      "destination_station": "ST-C",
-      "depart_min": 940,
-      "arrive_min": 1000,
-      "capacity": 2,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 6000,
-      "registered_min": 0,
-      "request_id": "TR-SH-A2",
-      "depart_hm": "15:40",
-      "arrive_hm": "16:40",
-      "used_seats": 1,
-      "free_seats": 1,
-      "passable_now": true,
-      "occupants": [
-        {
-          "object_id": "BAT-001",
-          "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
-          "status": "ARRIVED",
-          "status_cn": "已抵达交接",
-          "credential_id": "TC-BAT-001-03"
-        }
-      ]
-    },
-    {
-      "shift_id": "TR-SH-C1",
-      "origin_station": "ST-A",
-      "destination_station": "ST-B",
-      "depart_min": 1050,
-      "arrive_min": 1110,
-      "capacity": 2,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 7000,
-      "registered_min": 0,
-      "request_id": "TR-SH-C1",
-      "depart_hm": "17:30",
-      "arrive_hm": "18:30",
-      "used_seats": 1,
-      "free_seats": 1,
-      "passable_now": true,
-      "occupants": [
-        {
-          "object_id": "PAPER-001",
-          "leg_id": "LEG-PAPER-001-V4-1-TR-SH-C1",
-          "status": "RESERVED",
-          "status_cn": "已预留待签发",
-          "credential_id": null
-        }
-      ]
-    },
-    {
-      "shift_id": "TR-SH-C2",
-      "origin_station": "ST-B",
-      "destination_station": "ST-C",
-      "depart_min": 1110,
-      "arrive_min": 1170,
-      "capacity": 2,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 7000,
-      "registered_min": 0,
-      "request_id": "TR-SH-C2",
-      "depart_hm": "18:30",
-      "arrive_hm": "19:30",
-      "used_seats": 1,
-      "free_seats": 1,
-      "passable_now": true,
-      "occupants": [
-        {
-          "object_id": "PAPER-001",
-          "leg_id": "LEG-PAPER-001-V4-2-TR-SH-C2",
-          "status": "RESERVED",
-          "status_cn": "已预留待签发",
-          "credential_id": null
-        }
-      ]
-    }
-  ],
-  "objects": [
-    {
-      "object_id": "BAT-001",
-      "object_type": "BATTERY",
-      "name": "山区值班站备用电池组",
-      "origin_station": "ST-A",
-      "destination_station": "ST-C",
-      "available_min": 780,
-      "deadline_min": 1020,
-      "priority": 10,
-      "status": "DELIVERED",
-      "current_station": "ST-C",
-      "current_ready_min": 1000,
-      "created_min": 780,
-      "request_id": "TR-OBJ-BAT",
-      "available_hm": "13:00",
-      "deadline_hm": "17:00",
-      "current_ready_hm": "16:40",
-      "status_cn": "已送达",
-      "legs": [
-        {
-          "leg_no": 0,
-          "leg_id": "LEG-BAT-001-V1-1-TR-SH-P1",
-          "shift_id": "TR-SH-P1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "13:20",
-          "arrive_hm": "14:20",
-          "status": "UNSHIPPED",
-          "status_cn": "确认未装运已释放",
-          "credential_id": "TC-BAT-001-01",
-          "route_id": "RT-SOUTH-01",
-          "start_m": 1000,
-          "end_m": 4000
-        },
-        {
-          "leg_no": 1,
-          "leg_id": "LEG-BAT-001-V1-2-TR-SH-P2",
-          "shift_id": "TR-SH-P2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "14:20",
-          "arrive_hm": "15:20",
-          "status": "INVALIDATED",
-          "status_cn": "接力失效",
-          "credential_id": null,
-          "route_id": "RT-SOUTH-01",
-          "start_m": 4000,
-          "end_m": 7000
-        },
-        {
-          "leg_no": 2,
-          "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
-          "shift_id": "TR-SH-A1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "14:40",
-          "arrive_hm": "15:40",
-          "status": "ARRIVED",
-          "status_cn": "已抵达交接",
-          "credential_id": "TC-BAT-001-02",
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        },
-        {
-          "leg_no": 3,
-          "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
-          "shift_id": "TR-SH-A2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "15:40",
-          "arrive_hm": "16:40",
-          "status": "ARRIVED",
-          "status_cn": "已抵达交接",
-          "credential_id": "TC-BAT-001-03",
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        }
-      ]
-    },
-    {
-      "object_id": "PAPER-001",
-      "object_type": "PAPER_RECORD",
-      "name": "纸质运行记录箱",
-      "origin_station": "ST-A",
-      "destination_station": "ST-C",
-      "available_min": 780,
-      "deadline_min": 1200,
-      "priority": 5,
-      "status": "SCHEDULED",
-      "current_station": "ST-A",
-      "current_ready_min": 780,
-      "created_min": 780,
-      "request_id": "TR-OBJ-PAPER",
-      "available_hm": "13:00",
-      "deadline_hm": "20:00",
-      "current_ready_hm": "13:00",
-      "status_cn": "已有接力安排",
-      "legs": [
-        {
-          "leg_no": 0,
-          "leg_id": "LEG-PAPER-001-V1-1-TR-SH-P1",
-          "shift_id": "TR-SH-P1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "13:20",
-          "arrive_hm": "14:20",
-          "status": "INVALIDATED",
-          "status_cn": "接力失效",
-          "credential_id": null,
-          "route_id": "RT-SOUTH-01",
-          "start_m": 1000,
-          "end_m": 4000
-        },
-        {
-          "leg_no": 1,
-          "leg_id": "LEG-PAPER-001-V1-2-TR-SH-P2",
-          "shift_id": "TR-SH-P2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "14:20",
-          "arrive_hm": "15:20",
-          "status": "INVALIDATED",
-          "status_cn": "接力失效",
-          "credential_id": null,
-          "route_id": "RT-SOUTH-01",
-          "start_m": 4000,
-          "end_m": 7000
-        },
-        {
-          "leg_no": 2,
-          "leg_id": "LEG-PAPER-001-V2-1-TR-SH-A1",
-          "shift_id": "TR-SH-A1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "14:40",
-          "arrive_hm": "15:40",
-          "status": "SUPERSEDED",
-          "status_cn": "被新排程替换",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        },
-        {
-          "leg_no": 3,
-          "leg_id": "LEG-PAPER-001-V2-2-TR-SH-A2",
-          "shift_id": "TR-SH-A2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "15:40",
-          "arrive_hm": "16:40",
-          "status": "SUPERSEDED",
-          "status_cn": "被新排程替换",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        },
-        {
-          "leg_no": 4,
-          "leg_id": "LEG-PAPER-001-V3-1-TR-SH-A1",
-          "shift_id": "TR-SH-A1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "14:40",
-          "arrive_hm": "15:40",
-          "status": "INVALIDATED",
-          "status_cn": "接力失效",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        },
-        {
-          "leg_no": 5,
-          "leg_id": "LEG-PAPER-001-V3-2-TR-SH-A2",
-          "shift_id": "TR-SH-A2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "15:40",
-          "arrive_hm": "16:40",
-          "status": "INVALIDATED",
-          "status_cn": "接力失效",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 6000
-        },
-        {
-          "leg_no": 6,
-          "leg_id": "LEG-PAPER-001-V4-1-TR-SH-C1",
-          "shift_id": "TR-SH-C1",
-          "from_station": "ST-A",
-          "to_station": "ST-B",
-          "depart_hm": "17:30",
-          "arrive_hm": "18:30",
-          "status": "RESERVED",
-          "status_cn": "已预留待签发",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 7000
-        },
-        {
-          "leg_no": 7,
-          "leg_id": "LEG-PAPER-001-V4-2-TR-SH-C2",
-          "shift_id": "TR-SH-C2",
-          "from_station": "ST-B",
-          "to_station": "ST-C",
-          "depart_hm": "18:30",
-          "arrive_hm": "19:30",
-          "status": "RESERVED",
-          "status_cn": "已预留待签发",
-          "credential_id": null,
-          "route_id": "RT-BYPASS-RELAY-01",
-          "start_m": 0,
-          "end_m": 7000
-        }
-      ]
-    }
-  ],
+  "clock_min": 1000,
   "credentials": [
     {
+      "arrive_hm": "14:20",
+      "arrive_min": 860,
       "credential_id": "TC-BAT-001-01",
+      "depart_hm": "13:20",
+      "depart_min": 800,
+      "end_m": 4000,
+      "from_station": "ST-A",
+      "issued_hm": "13:10",
+      "issued_min": 790,
+      "leg_id": "LEG-BAT-001-V1-1-TR-SH-P1",
       "object_id": "BAT-001",
       "plan_id": "PLAN-BAT-001-V1",
-      "leg_id": "LEG-BAT-001-V1-1-TR-SH-P1",
-      "shift_id": "TR-SH-P1",
-      "from_station": "ST-A",
-      "to_station": "ST-B",
-      "depart_min": 800,
-      "arrive_min": 860,
       "ready_min": 780,
-      "route_id": "RT-SOUTH-01",
-      "start_m": 1000,
-      "end_m": 4000,
-      "issued_min": 790,
-      "request_id": "TR-CRED-BAT-OLD",
-      "status": "UNSHIPPED",
-      "sig": "c8614399adaaed022014d7e1de595ef1d6c92cddbd6316f6b4cc1144dde9e683",
       "receipt_id": "RCP-BAT-UNSHIP-1",
       "receipt_kind": "UNSHIPPED",
       "receipt_recorded_min": 805,
       "received_min": 850,
-      "issued_hm": "13:10",
-      "depart_hm": "13:20",
-      "arrive_hm": "14:20"
+      "request_id": "TR-CRED-BAT-OLD",
+      "route_id": "RT-SOUTH-01",
+      "shift_id": "TR-SH-P1",
+      "sig": "636e5b9d03c515eea0d28a0a89fc5835ffe221659e7b3d9fe61449a39259db27",
+      "start_m": 1000,
+      "status": "UNSHIPPED",
+      "to_station": "ST-B"
     },
     {
+      "arrive_hm": "15:40",
+      "arrive_min": 940,
       "credential_id": "TC-BAT-001-02",
+      "depart_hm": "14:40",
+      "depart_min": 880,
+      "end_m": 6000,
+      "from_station": "ST-A",
+      "issued_hm": "14:20",
+      "issued_min": 860,
+      "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
       "object_id": "BAT-001",
       "plan_id": "PLAN-BAT-001-V2",
-      "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
-      "shift_id": "TR-SH-A1",
-      "from_station": "ST-A",
-      "to_station": "ST-B",
-      "depart_min": 880,
-      "arrive_min": 940,
       "ready_min": 780,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 6000,
-      "issued_min": 860,
-      "request_id": "TR-CRED-BAT-A1",
-      "status": "ARRIVED",
-      "sig": "37093cadf2e92b10bc968b2b61815d1013737542e2e5d90f8f34645ef604464a",
       "receipt_id": "RCP-BAT-ARRIVE-A1-1",
       "receipt_kind": "ARRIVED",
       "receipt_recorded_min": 940,
       "received_min": 940,
-      "issued_hm": "14:20",
-      "depart_hm": "14:40",
-      "arrive_hm": "15:40"
+      "request_id": "TR-CRED-BAT-A1",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-A1",
+      "sig": "4363b7a0c999084347f58559cb2e4b513d8687624f3054ca85e94b805ebaa0ce",
+      "start_m": 0,
+      "status": "ARRIVED",
+      "to_station": "ST-B"
     },
     {
+      "arrive_hm": "16:40",
+      "arrive_min": 1000,
       "credential_id": "TC-BAT-001-03",
+      "depart_hm": "15:40",
+      "depart_min": 940,
+      "end_m": 6000,
+      "from_station": "ST-B",
+      "issued_hm": "15:40",
+      "issued_min": 940,
+      "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
       "object_id": "BAT-001",
       "plan_id": "PLAN-BAT-001-V2",
-      "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
-      "shift_id": "TR-SH-A2",
-      "from_station": "ST-B",
-      "to_station": "ST-C",
-      "depart_min": 940,
-      "arrive_min": 1000,
       "ready_min": 940,
-      "route_id": "RT-BYPASS-RELAY-01",
-      "start_m": 0,
-      "end_m": 6000,
-      "issued_min": 940,
-      "request_id": "TR-CRED-BAT-A2",
-      "status": "ARRIVED",
-      "sig": "fc10ccd8c1fc86a27336c473cc0a748f4dd454d6a23353ea02e3ae9dd888f8c7",
       "receipt_id": "RCP-BAT-ARRIVE-A2-1",
       "receipt_kind": "ARRIVED",
       "receipt_recorded_min": 1000,
       "received_min": 1000,
-      "issued_hm": "15:40",
-      "depart_hm": "15:40",
-      "arrive_hm": "16:40"
-    }
-  ],
-  "outstanding_credentials": [],
-  "receipts": [
-    {
-      "receipt_id": "RCP-BAT-UNSHIP-1",
-      "credential_id": "TC-BAT-001-01",
-      "kind": "UNSHIPPED",
-      "recorded_min": 805,
-      "received_min": 850,
-      "station_id": "ST-A"
-    },
-    {
-      "receipt_id": "RCP-BAT-ARRIVE-A1-1",
-      "credential_id": "TC-BAT-001-02",
-      "kind": "ARRIVED",
-      "recorded_min": 940,
-      "received_min": 940,
-      "station_id": "ST-A"
-    },
-    {
-      "receipt_id": "RCP-BAT-ARRIVE-A2-1",
-      "credential_id": "TC-BAT-001-03",
-      "kind": "ARRIVED",
-      "recorded_min": 1000,
-      "received_min": 1000,
-      "station_id": "ST-B"
+      "request_id": "TR-CRED-BAT-A2",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-A2",
+      "sig": "08ec9e0170ce0c3ead3f925eba433f9f5d4e200fb6d2ab4e7ea7855a0b15f873",
+      "start_m": 0,
+      "status": "ARRIVED",
+      "to_station": "ST-C"
     }
   ],
   "events": [
     {
-      "id": 1,
       "at_min": 0,
-      "kind": "ROUTE_REGISTERED",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "end_m": 12000,
         "name": "南线·云岭古道（复用复通路线）",
         "route_id": "RT-SOUTH-01",
         "start_m": 0
-      }
-    },
-    {
-      "id": 2,
-      "at_min": 0,
+      },
+      "id": 1,
       "kind": "ROUTE_REGISTERED",
       "object_id": null,
-      "shift_id": null,
+      "shift_id": null
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "end_m": 8000,
         "name": "东线备选绕行线",
         "route_id": "RT-BYPASS-RELAY-01",
         "start_m": 0
-      }
+      },
+      "id": 2,
+      "kind": "ROUTE_REGISTERED",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 3,
       "at_min": 0,
-      "kind": "SHIFT_REGISTERED",
-      "object_id": null,
-      "shift_id": "TR-SH-P1",
       "credential_id": null,
       "detail": {
         "arrive_min": 860,
@@ -526,14 +123,14 @@
         "route_id": "RT-SOUTH-01",
         "shift_id": "TR-SH-P1",
         "start_m": 1000
-      }
-    },
-    {
-      "id": 4,
-      "at_min": 0,
+      },
+      "id": 3,
       "kind": "SHIFT_REGISTERED",
       "object_id": null,
-      "shift_id": "TR-SH-P2",
+      "shift_id": "TR-SH-P1"
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "arrive_min": 920,
@@ -545,14 +142,14 @@
         "route_id": "RT-SOUTH-01",
         "shift_id": "TR-SH-P2",
         "start_m": 4000
-      }
-    },
-    {
-      "id": 5,
-      "at_min": 0,
+      },
+      "id": 4,
       "kind": "SHIFT_REGISTERED",
       "object_id": null,
-      "shift_id": "TR-SH-A1",
+      "shift_id": "TR-SH-P2"
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "arrive_min": 940,
@@ -564,14 +161,14 @@
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A1",
         "start_m": 0
-      }
-    },
-    {
-      "id": 6,
-      "at_min": 0,
+      },
+      "id": 5,
       "kind": "SHIFT_REGISTERED",
       "object_id": null,
-      "shift_id": "TR-SH-A2",
+      "shift_id": "TR-SH-A1"
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "arrive_min": 1000,
@@ -583,14 +180,14 @@
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A2",
         "start_m": 0
-      }
-    },
-    {
-      "id": 7,
-      "at_min": 0,
+      },
+      "id": 6,
       "kind": "SHIFT_REGISTERED",
       "object_id": null,
-      "shift_id": "TR-SH-C1",
+      "shift_id": "TR-SH-A2"
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "arrive_min": 1110,
@@ -602,14 +199,14 @@
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-C1",
         "start_m": 0
-      }
-    },
-    {
-      "id": 8,
-      "at_min": 0,
+      },
+      "id": 7,
       "kind": "SHIFT_REGISTERED",
       "object_id": null,
-      "shift_id": "TR-SH-C2",
+      "shift_id": "TR-SH-C1"
+    },
+    {
+      "at_min": 0,
       "credential_id": null,
       "detail": {
         "arrive_min": 1170,
@@ -621,14 +218,14 @@
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-C2",
         "start_m": 0
-      }
+      },
+      "id": 8,
+      "kind": "SHIFT_REGISTERED",
+      "object_id": null,
+      "shift_id": "TR-SH-C2"
     },
     {
-      "id": 9,
       "at_min": 780,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -638,14 +235,14 @@
         "from_min": 0,
         "reason": "剧本时钟到 13:00",
         "to_min": 780
-      }
+      },
+      "id": 9,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 10,
       "at_min": 780,
-      "kind": "OBJECT_REGISTERED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "available_min": 780,
@@ -656,14 +253,14 @@
         "object_type": "BATTERY",
         "origin_station": "ST-A",
         "priority": 10
-      }
+      },
+      "id": 10,
+      "kind": "OBJECT_REGISTERED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
-      "id": 11,
       "at_min": 780,
-      "kind": "OBJECT_REGISTERED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "available_min": 780,
@@ -674,14 +271,14 @@
         "object_type": "PAPER_RECORD",
         "origin_station": "ST-A",
         "priority": 5
-      }
+      },
+      "id": 11,
+      "kind": "OBJECT_REGISTERED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 12,
       "at_min": 780,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "15:20",
@@ -696,14 +293,14 @@
           "TR-SH-P1",
           "TR-SH-P2"
         ]
-      }
+      },
+      "id": 12,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
-      "id": 13,
       "at_min": 780,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "15:20",
@@ -718,14 +315,14 @@
           "TR-SH-P1",
           "TR-SH-P2"
         ]
-      }
+      },
+      "id": 13,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 14,
       "at_min": 780,
-      "kind": "SCHEDULE_RUN",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "included": [
@@ -739,14 +336,14 @@
           "objects": []
         },
         "waiting": []
-      }
+      },
+      "id": 14,
+      "kind": "SCHEDULE_RUN",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 15,
       "at_min": 790,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -756,14 +353,14 @@
         "from_min": 780,
         "reason": "剧本时钟到 13:10",
         "to_min": 790
-      }
+      },
+      "id": 15,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 16,
       "at_min": 790,
-      "kind": "CREDENTIAL_ISSUED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-P1",
       "credential_id": "TC-BAT-001-01",
       "detail": {
         "arrive_min": 860,
@@ -779,17 +376,17 @@
         "request_id": "TR-CRED-BAT-OLD",
         "route_id": "RT-SOUTH-01",
         "shift_id": "TR-SH-P1",
-        "sig": "c8614399adaaed022014d7e1de595ef1d6c92cddbd6316f6b4cc1144dde9e683",
+        "sig": "636e5b9d03c515eea0d28a0a89fc5835ffe221659e7b3d9fe61449a39259db27",
         "start_m": 1000,
         "to_station": "ST-B"
-      }
+      },
+      "id": 16,
+      "kind": "CREDENTIAL_ISSUED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-P1"
     },
     {
-      "id": 17,
       "at_min": 790,
-      "kind": "ROAD_CHANGE_APPLIED",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "affected_shifts": [],
@@ -798,14 +395,14 @@
         "reason": "REOPEN_CLOSURE_SUBMIT",
         "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY",
         "route_id": "RT-BYPASS-RELAY-01"
-      }
+      },
+      "id": 17,
+      "kind": "ROAD_CHANGE_APPLIED",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 18,
       "at_min": 790,
-      "kind": "RESERVATION_INVALIDATED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "leg_ids": [
@@ -813,14 +410,14 @@
         ],
         "reason": "ROAD_UNAVAILABLE:REOPEN_CLOSURE_SUBMIT",
         "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY"
-      }
+      },
+      "id": 18,
+      "kind": "RESERVATION_INVALIDATED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
-      "id": 19,
       "at_min": 790,
-      "kind": "RESERVATION_INVALIDATED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "leg_ids": [
@@ -829,40 +426,40 @@
         ],
         "reason": "ROAD_UNAVAILABLE:REOPEN_CLOSURE_SUBMIT",
         "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY"
-      }
+      },
+      "id": 19,
+      "kind": "RESERVATION_INVALIDATED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
+      "at_min": 790,
+      "credential_id": null,
+      "detail": {
+        "reason": "REOPEN_CLOSURE_SUBMIT",
+        "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY",
+        "route_id": "RT-SOUTH-01"
+      },
       "id": 20,
-      "at_min": 790,
       "kind": "SHIFT_IMPASSABLE",
       "object_id": null,
-      "shift_id": "TR-SH-P1",
+      "shift_id": "TR-SH-P1"
+    },
+    {
+      "at_min": 790,
       "credential_id": null,
       "detail": {
         "reason": "REOPEN_CLOSURE_SUBMIT",
         "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY",
         "route_id": "RT-SOUTH-01"
-      }
-    },
-    {
+      },
       "id": 21,
-      "at_min": 790,
       "kind": "SHIFT_IMPASSABLE",
       "object_id": null,
-      "shift_id": "TR-SH-P2",
-      "credential_id": null,
-      "detail": {
-        "reason": "REOPEN_CLOSURE_SUBMIT",
-        "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY",
-        "route_id": "RT-SOUTH-01"
-      }
+      "shift_id": "TR-SH-P2"
     },
     {
-      "id": 22,
       "at_min": 790,
-      "kind": "ROAD_CHANGE_APPLIED",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "affected_shifts": [
@@ -881,53 +478,53 @@
         "reason": "REOPEN_CLOSURE_SUBMIT",
         "request_id": "TR-AUTO-TR-REOPEN-CL-RELAY",
         "route_id": "RT-SOUTH-01"
-      }
+      },
+      "id": 22,
+      "kind": "ROAD_CHANGE_APPLIED",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 23,
       "at_min": 790,
-      "kind": "RESERVATION_INVALIDATED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "leg_ids": [],
         "reason": "ROAD_UNAVAILABLE:CL-TR-RELAY-1[2000,5000)",
         "request_id": "TR-ROAD-CHANGE-1"
-      }
+      },
+      "id": 23,
+      "kind": "RESERVATION_INVALIDATED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
+      "at_min": 790,
+      "credential_id": null,
+      "detail": {
+        "reason": "CL-TR-RELAY-1[2000,5000)",
+        "request_id": "TR-ROAD-CHANGE-1",
+        "route_id": "RT-SOUTH-01"
+      },
       "id": 24,
-      "at_min": 790,
       "kind": "SHIFT_IMPASSABLE",
       "object_id": null,
-      "shift_id": "TR-SH-P1",
+      "shift_id": "TR-SH-P1"
+    },
+    {
+      "at_min": 790,
       "credential_id": null,
       "detail": {
         "reason": "CL-TR-RELAY-1[2000,5000)",
         "request_id": "TR-ROAD-CHANGE-1",
         "route_id": "RT-SOUTH-01"
-      }
-    },
-    {
+      },
       "id": 25,
-      "at_min": 790,
       "kind": "SHIFT_IMPASSABLE",
       "object_id": null,
-      "shift_id": "TR-SH-P2",
-      "credential_id": null,
-      "detail": {
-        "reason": "CL-TR-RELAY-1[2000,5000)",
-        "request_id": "TR-ROAD-CHANGE-1",
-        "route_id": "RT-SOUTH-01"
-      }
+      "shift_id": "TR-SH-P2"
     },
     {
-      "id": 26,
       "at_min": 790,
-      "kind": "ROAD_CHANGE_APPLIED",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "affected_shifts": [
@@ -941,14 +538,14 @@
         "reason": "CL-TR-RELAY-1[2000,5000)",
         "request_id": "TR-ROAD-CHANGE-1",
         "route_id": "RT-SOUTH-01"
-      }
+      },
+      "id": 26,
+      "kind": "ROAD_CHANGE_APPLIED",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 27,
       "at_min": 797,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -958,14 +555,14 @@
         "from_min": 790,
         "reason": "剧本时钟到 13:17",
         "to_min": 797
-      }
-    },
-    {
-      "id": 28,
-      "at_min": 800,
+      },
+      "id": 27,
       "kind": "CLOCK_ADVANCE",
       "object_id": null,
-      "shift_id": null,
+      "shift_id": null
+    },
+    {
+      "at_min": 800,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -975,14 +572,14 @@
         "from_min": 797,
         "reason": "剧本时钟到 13:20",
         "to_min": 800
-      }
+      },
+      "id": 28,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 29,
       "at_min": 800,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "16:40",
@@ -997,14 +594,14 @@
           "TR-SH-A1",
           "TR-SH-A2"
         ]
-      }
+      },
+      "id": 29,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 30,
       "at_min": 800,
-      "kind": "SCHEDULE_RUN",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "included": [
@@ -1023,14 +620,14 @@
             "reason": "WAITING_RECEIPT"
           }
         ]
-      }
-    },
-    {
-      "id": 31,
-      "at_min": 800,
+      },
+      "id": 30,
       "kind": "SCHEDULE_RUN",
       "object_id": null,
-      "shift_id": null,
+      "shift_id": null
+    },
+    {
+      "at_min": 800,
       "credential_id": null,
       "detail": {
         "included": [],
@@ -1047,14 +644,14 @@
             "reason": "WAITING_RECEIPT"
           }
         ]
-      }
+      },
+      "id": 31,
+      "kind": "SCHEDULE_RUN",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 32,
       "at_min": 805,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1064,14 +661,14 @@
         "from_min": 800,
         "reason": "剧本时钟到 13:25",
         "to_min": 805
-      }
-    },
-    {
-      "id": 33,
-      "at_min": 840,
+      },
+      "id": 32,
       "kind": "CLOCK_ADVANCE",
       "object_id": null,
-      "shift_id": null,
+      "shift_id": null
+    },
+    {
+      "at_min": 840,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1081,14 +678,14 @@
         "from_min": 805,
         "reason": "剧本时钟到 14:00",
         "to_min": 840
-      }
-    },
-    {
-      "id": 34,
-      "at_min": 850,
+      },
+      "id": 33,
       "kind": "CLOCK_ADVANCE",
       "object_id": null,
-      "shift_id": null,
+      "shift_id": null
+    },
+    {
+      "at_min": 850,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1098,27 +695,27 @@
         "from_min": 840,
         "reason": "剧本时钟到 14:10",
         "to_min": 850
-      }
+      },
+      "id": 34,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 35,
       "at_min": 850,
-      "kind": "RESERVATION_INVALIDATED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "leg_ids": [],
         "reason": "CREDENTIAL_UNSHIPPED",
         "request_id": null
-      }
+      },
+      "id": 35,
+      "kind": "RESERVATION_INVALIDATED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
-      "id": 36,
       "at_min": 850,
-      "kind": "RECEIPT_ACCEPTED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-P1",
       "credential_id": "TC-BAT-001-01",
       "detail": {
         "applied": true,
@@ -1131,14 +728,14 @@
         "retained_station": "ST-A",
         "seat_effect": "CREDENTIAL_SEAT_RELEASED",
         "status": "APPLIED"
-      }
+      },
+      "id": 36,
+      "kind": "RECEIPT_ACCEPTED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-P1"
     },
     {
-      "id": 37,
       "at_min": 855,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1148,14 +745,14 @@
         "from_min": 850,
         "reason": "剧本时钟到 14:15",
         "to_min": 855
-      }
+      },
+      "id": 37,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 38,
       "at_min": 855,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "BAT-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "16:40",
@@ -1170,14 +767,14 @@
           "TR-SH-A1",
           "TR-SH-A2"
         ]
-      }
+      },
+      "id": 38,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "BAT-001",
+      "shift_id": null
     },
     {
-      "id": 39,
       "at_min": 855,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "16:40",
@@ -1192,14 +789,14 @@
           "TR-SH-A1",
           "TR-SH-A2"
         ]
-      }
+      },
+      "id": 39,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 40,
       "at_min": 855,
-      "kind": "SCHEDULE_RUN",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "included": [
@@ -1213,14 +810,14 @@
           "objects": []
         },
         "waiting": []
-      }
+      },
+      "id": 40,
+      "kind": "SCHEDULE_RUN",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 41,
       "at_min": 860,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1230,14 +827,14 @@
         "from_min": 855,
         "reason": "剧本时钟到 14:20",
         "to_min": 860
-      }
+      },
+      "id": 41,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 42,
       "at_min": 860,
-      "kind": "CREDENTIAL_ISSUED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-A1",
       "credential_id": "TC-BAT-001-02",
       "detail": {
         "arrive_min": 940,
@@ -1253,17 +850,17 @@
         "request_id": "TR-CRED-BAT-A1",
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A1",
-        "sig": "37093cadf2e92b10bc968b2b61815d1013737542e2e5d90f8f34645ef604464a",
+        "sig": "4363b7a0c999084347f58559cb2e4b513d8687624f3054ca85e94b805ebaa0ce",
         "start_m": 0,
         "to_station": "ST-B"
-      }
+      },
+      "id": 42,
+      "kind": "CREDENTIAL_ISSUED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-A1"
     },
     {
-      "id": 43,
       "at_min": 940,
-      "kind": "RESERVATION_INVALIDATED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "leg_ids": [
@@ -1272,14 +869,14 @@
         ],
         "reason": "RESERVATION_DEPARTURE_PASSED",
         "request_id": null
-      }
+      },
+      "id": 43,
+      "kind": "RESERVATION_INVALIDATED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 44,
       "at_min": 940,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1294,14 +891,14 @@
         "from_min": 860,
         "reason": "剧本时钟到 15:40",
         "to_min": 940
-      }
+      },
+      "id": 44,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 45,
       "at_min": 940,
-      "kind": "RECEIPT_ACCEPTED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-A1",
       "credential_id": "TC-BAT-001-02",
       "detail": {
         "applied": true,
@@ -1315,14 +912,14 @@
         "receipt_id": "RCP-BAT-ARRIVE-A1-1",
         "seat_effect": "ARRIVED_SEAT_RETAINED",
         "status": "APPLIED"
-      }
+      },
+      "id": 45,
+      "kind": "RECEIPT_ACCEPTED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-A1"
     },
     {
-      "id": 46,
       "at_min": 940,
-      "kind": "CREDENTIAL_ISSUED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-A2",
       "credential_id": "TC-BAT-001-03",
       "detail": {
         "arrive_min": 1000,
@@ -1338,17 +935,17 @@
         "request_id": "TR-CRED-BAT-A2",
         "route_id": "RT-BYPASS-RELAY-01",
         "shift_id": "TR-SH-A2",
-        "sig": "fc10ccd8c1fc86a27336c473cc0a748f4dd454d6a23353ea02e3ae9dd888f8c7",
+        "sig": "08ec9e0170ce0c3ead3f925eba433f9f5d4e200fb6d2ab4e7ea7855a0b15f873",
         "start_m": 0,
         "to_station": "ST-C"
-      }
+      },
+      "id": 46,
+      "kind": "CREDENTIAL_ISSUED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-A2"
     },
     {
-      "id": 47,
       "at_min": 1000,
-      "kind": "CLOCK_ADVANCE",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "expired": {
@@ -1358,14 +955,14 @@
         "from_min": 940,
         "reason": "剧本时钟到 16:40",
         "to_min": 1000
-      }
+      },
+      "id": 47,
+      "kind": "CLOCK_ADVANCE",
+      "object_id": null,
+      "shift_id": null
     },
     {
-      "id": 48,
       "at_min": 1000,
-      "kind": "RECEIPT_ACCEPTED",
-      "object_id": "BAT-001",
-      "shift_id": "TR-SH-A2",
       "credential_id": "TC-BAT-001-03",
       "detail": {
         "applied": true,
@@ -1379,14 +976,14 @@
         "receipt_id": "RCP-BAT-ARRIVE-A2-1",
         "seat_effect": "ARRIVED_SEAT_RETAINED",
         "status": "APPLIED"
-      }
+      },
+      "id": 48,
+      "kind": "RECEIPT_ACCEPTED",
+      "object_id": "BAT-001",
+      "shift_id": "TR-SH-A2"
     },
     {
-      "id": 49,
       "at_min": 1000,
-      "kind": "PLAN_COMMITTED",
-      "object_id": "PAPER-001",
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "final_arrive_hm": "19:30",
@@ -1401,14 +998,14 @@
           "TR-SH-C1",
           "TR-SH-C2"
         ]
-      }
+      },
+      "id": 49,
+      "kind": "PLAN_COMMITTED",
+      "object_id": "PAPER-001",
+      "shift_id": null
     },
     {
-      "id": 50,
       "at_min": 1000,
-      "kind": "SCHEDULE_RUN",
-      "object_id": null,
-      "shift_id": null,
       "credential_id": null,
       "detail": {
         "included": [
@@ -1421,7 +1018,410 @@
           "objects": []
         },
         "waiting": []
-      }
+      },
+      "id": 50,
+      "kind": "SCHEDULE_RUN",
+      "object_id": null,
+      "shift_id": null
+    }
+  ],
+  "objects": [
+    {
+      "available_hm": "13:00",
+      "available_min": 780,
+      "created_min": 780,
+      "current_ready_hm": "16:40",
+      "current_ready_min": 1000,
+      "current_station": "ST-C",
+      "deadline_hm": "17:00",
+      "deadline_min": 1020,
+      "destination_station": "ST-C",
+      "legs": [
+        {
+          "arrive_hm": "14:20",
+          "credential_id": "TC-BAT-001-01",
+          "depart_hm": "13:20",
+          "end_m": 4000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-BAT-001-V1-1-TR-SH-P1",
+          "leg_no": 0,
+          "route_id": "RT-SOUTH-01",
+          "shift_id": "TR-SH-P1",
+          "start_m": 1000,
+          "status": "UNSHIPPED",
+          "status_cn": "确认未装运已释放",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "15:20",
+          "credential_id": null,
+          "depart_hm": "14:20",
+          "end_m": 7000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-BAT-001-V1-2-TR-SH-P2",
+          "leg_no": 1,
+          "route_id": "RT-SOUTH-01",
+          "shift_id": "TR-SH-P2",
+          "start_m": 4000,
+          "status": "INVALIDATED",
+          "status_cn": "接力失效",
+          "to_station": "ST-C"
+        },
+        {
+          "arrive_hm": "15:40",
+          "credential_id": "TC-BAT-001-02",
+          "depart_hm": "14:40",
+          "end_m": 6000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
+          "leg_no": 2,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A1",
+          "start_m": 0,
+          "status": "ARRIVED",
+          "status_cn": "已抵达交接",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "16:40",
+          "credential_id": "TC-BAT-001-03",
+          "depart_hm": "15:40",
+          "end_m": 6000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
+          "leg_no": 3,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A2",
+          "start_m": 0,
+          "status": "ARRIVED",
+          "status_cn": "已抵达交接",
+          "to_station": "ST-C"
+        }
+      ],
+      "name": "山区值班站备用电池组",
+      "object_id": "BAT-001",
+      "object_type": "BATTERY",
+      "origin_station": "ST-A",
+      "priority": 10,
+      "request_id": "TR-OBJ-BAT",
+      "status": "DELIVERED",
+      "status_cn": "已送达"
+    },
+    {
+      "available_hm": "13:00",
+      "available_min": 780,
+      "created_min": 780,
+      "current_ready_hm": "13:00",
+      "current_ready_min": 780,
+      "current_station": "ST-A",
+      "deadline_hm": "20:00",
+      "deadline_min": 1200,
+      "destination_station": "ST-C",
+      "legs": [
+        {
+          "arrive_hm": "14:20",
+          "credential_id": null,
+          "depart_hm": "13:20",
+          "end_m": 4000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-PAPER-001-V1-1-TR-SH-P1",
+          "leg_no": 0,
+          "route_id": "RT-SOUTH-01",
+          "shift_id": "TR-SH-P1",
+          "start_m": 1000,
+          "status": "INVALIDATED",
+          "status_cn": "接力失效",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "15:20",
+          "credential_id": null,
+          "depart_hm": "14:20",
+          "end_m": 7000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-PAPER-001-V1-2-TR-SH-P2",
+          "leg_no": 1,
+          "route_id": "RT-SOUTH-01",
+          "shift_id": "TR-SH-P2",
+          "start_m": 4000,
+          "status": "INVALIDATED",
+          "status_cn": "接力失效",
+          "to_station": "ST-C"
+        },
+        {
+          "arrive_hm": "15:40",
+          "credential_id": null,
+          "depart_hm": "14:40",
+          "end_m": 6000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-PAPER-001-V2-1-TR-SH-A1",
+          "leg_no": 2,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A1",
+          "start_m": 0,
+          "status": "SUPERSEDED",
+          "status_cn": "被新排程替换",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "16:40",
+          "credential_id": null,
+          "depart_hm": "15:40",
+          "end_m": 6000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-PAPER-001-V2-2-TR-SH-A2",
+          "leg_no": 3,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A2",
+          "start_m": 0,
+          "status": "SUPERSEDED",
+          "status_cn": "被新排程替换",
+          "to_station": "ST-C"
+        },
+        {
+          "arrive_hm": "15:40",
+          "credential_id": null,
+          "depart_hm": "14:40",
+          "end_m": 6000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-PAPER-001-V3-1-TR-SH-A1",
+          "leg_no": 4,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A1",
+          "start_m": 0,
+          "status": "INVALIDATED",
+          "status_cn": "接力失效",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "16:40",
+          "credential_id": null,
+          "depart_hm": "15:40",
+          "end_m": 6000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-PAPER-001-V3-2-TR-SH-A2",
+          "leg_no": 5,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-A2",
+          "start_m": 0,
+          "status": "INVALIDATED",
+          "status_cn": "接力失效",
+          "to_station": "ST-C"
+        },
+        {
+          "arrive_hm": "18:30",
+          "credential_id": null,
+          "depart_hm": "17:30",
+          "end_m": 7000,
+          "from_station": "ST-A",
+          "leg_id": "LEG-PAPER-001-V4-1-TR-SH-C1",
+          "leg_no": 6,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-C1",
+          "start_m": 0,
+          "status": "RESERVED",
+          "status_cn": "已预留待签发",
+          "to_station": "ST-B"
+        },
+        {
+          "arrive_hm": "19:30",
+          "credential_id": null,
+          "depart_hm": "18:30",
+          "end_m": 7000,
+          "from_station": "ST-B",
+          "leg_id": "LEG-PAPER-001-V4-2-TR-SH-C2",
+          "leg_no": 7,
+          "route_id": "RT-BYPASS-RELAY-01",
+          "shift_id": "TR-SH-C2",
+          "start_m": 0,
+          "status": "RESERVED",
+          "status_cn": "已预留待签发",
+          "to_station": "ST-C"
+        }
+      ],
+      "name": "纸质运行记录箱",
+      "object_id": "PAPER-001",
+      "object_type": "PAPER_RECORD",
+      "origin_station": "ST-A",
+      "priority": 5,
+      "request_id": "TR-OBJ-PAPER",
+      "status": "SCHEDULED",
+      "status_cn": "已有接力安排"
+    }
+  ],
+  "outstanding_credentials": [],
+  "receipts": [
+    {
+      "credential_id": "TC-BAT-001-01",
+      "kind": "UNSHIPPED",
+      "receipt_id": "RCP-BAT-UNSHIP-1",
+      "received_min": 850,
+      "recorded_min": 805,
+      "station_id": "ST-A"
+    },
+    {
+      "credential_id": "TC-BAT-001-02",
+      "kind": "ARRIVED",
+      "receipt_id": "RCP-BAT-ARRIVE-A1-1",
+      "received_min": 940,
+      "recorded_min": 940,
+      "station_id": "ST-A"
+    },
+    {
+      "credential_id": "TC-BAT-001-03",
+      "kind": "ARRIVED",
+      "receipt_id": "RCP-BAT-ARRIVE-A2-1",
+      "received_min": 1000,
+      "recorded_min": 1000,
+      "station_id": "ST-B"
+    }
+  ],
+  "shifts": [
+    {
+      "arrive_hm": "14:20",
+      "arrive_min": 860,
+      "capacity": 2,
+      "depart_hm": "13:20",
+      "depart_min": 800,
+      "destination_station": "ST-B",
+      "end_m": 4000,
+      "free_seats": 2,
+      "occupants": [],
+      "origin_station": "ST-A",
+      "passable_now": false,
+      "registered_min": 0,
+      "request_id": "TR-SH-P1",
+      "route_id": "RT-SOUTH-01",
+      "shift_id": "TR-SH-P1",
+      "start_m": 1000,
+      "used_seats": 0
+    },
+    {
+      "arrive_hm": "15:20",
+      "arrive_min": 920,
+      "capacity": 2,
+      "depart_hm": "14:20",
+      "depart_min": 860,
+      "destination_station": "ST-C",
+      "end_m": 7000,
+      "free_seats": 2,
+      "occupants": [],
+      "origin_station": "ST-B",
+      "passable_now": false,
+      "registered_min": 0,
+      "request_id": "TR-SH-P2",
+      "route_id": "RT-SOUTH-01",
+      "shift_id": "TR-SH-P2",
+      "start_m": 4000,
+      "used_seats": 0
+    },
+    {
+      "arrive_hm": "15:40",
+      "arrive_min": 940,
+      "capacity": 2,
+      "depart_hm": "14:40",
+      "depart_min": 880,
+      "destination_station": "ST-B",
+      "end_m": 6000,
+      "free_seats": 1,
+      "occupants": [
+        {
+          "credential_id": "TC-BAT-001-02",
+          "leg_id": "LEG-BAT-001-V2-1-TR-SH-A1",
+          "object_id": "BAT-001",
+          "status": "ARRIVED",
+          "status_cn": "已抵达交接"
+        }
+      ],
+      "origin_station": "ST-A",
+      "passable_now": true,
+      "registered_min": 0,
+      "request_id": "TR-SH-A1",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-A1",
+      "start_m": 0,
+      "used_seats": 1
+    },
+    {
+      "arrive_hm": "16:40",
+      "arrive_min": 1000,
+      "capacity": 2,
+      "depart_hm": "15:40",
+      "depart_min": 940,
+      "destination_station": "ST-C",
+      "end_m": 6000,
+      "free_seats": 1,
+      "occupants": [
+        {
+          "credential_id": "TC-BAT-001-03",
+          "leg_id": "LEG-BAT-001-V2-2-TR-SH-A2",
+          "object_id": "BAT-001",
+          "status": "ARRIVED",
+          "status_cn": "已抵达交接"
+        }
+      ],
+      "origin_station": "ST-B",
+      "passable_now": true,
+      "registered_min": 0,
+      "request_id": "TR-SH-A2",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-A2",
+      "start_m": 0,
+      "used_seats": 1
+    },
+    {
+      "arrive_hm": "18:30",
+      "arrive_min": 1110,
+      "capacity": 2,
+      "depart_hm": "17:30",
+      "depart_min": 1050,
+      "destination_station": "ST-B",
+      "end_m": 7000,
+      "free_seats": 1,
+      "occupants": [
+        {
+          "credential_id": null,
+          "leg_id": "LEG-PAPER-001-V4-1-TR-SH-C1",
+          "object_id": "PAPER-001",
+          "status": "RESERVED",
+          "status_cn": "已预留待签发"
+        }
+      ],
+      "origin_station": "ST-A",
+      "passable_now": true,
+      "registered_min": 0,
+      "request_id": "TR-SH-C1",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-C1",
+      "start_m": 0,
+      "used_seats": 1
+    },
+    {
+      "arrive_hm": "19:30",
+      "arrive_min": 1170,
+      "capacity": 2,
+      "depart_hm": "18:30",
+      "depart_min": 1110,
+      "destination_station": "ST-C",
+      "end_m": 7000,
+      "free_seats": 1,
+      "occupants": [
+        {
+          "credential_id": null,
+          "leg_id": "LEG-PAPER-001-V4-2-TR-SH-C2",
+          "object_id": "PAPER-001",
+          "status": "RESERVED",
+          "status_cn": "已预留待签发"
+        }
+      ],
+      "origin_station": "ST-B",
+      "passable_now": true,
+      "registered_min": 0,
+      "request_id": "TR-SH-C2",
+      "route_id": "RT-BYPASS-RELAY-01",
+      "shift_id": "TR-SH-C2",
+      "start_m": 0,
+      "used_seats": 1
     }
   ]
 }
